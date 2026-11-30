@@ -20,7 +20,6 @@ import {
   ListChecks,
   Upload,
   ArrowLeft,
-  Wand2,
   Loader2,
   AlertCircle,
   CheckCircle2,
@@ -29,11 +28,9 @@ import { APP_TOKEN_KEY } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { detectTimezone } from '@/lib/timezone';
 import CoverImageDialog from '../Card/components/CoverImageDialog';
-import { OpeningMessageEditor } from './components/OpeningMessageEditor';
 import RSVPManagement from './components/RSVPManagement';
 import RemindGuests from './components/RemindGuests';
 import InvitationRegistryLink from './components/InvitationRegistryLink';
-import type { OpeningMessageConfig } from '@/types/openingMessage';
 import { productById } from '@/config/products';
 import LoadingScreen from '@/components/Loading';
 
@@ -54,38 +51,6 @@ const GET_INVITATION = gql`
       maxAdditionalGuests
       attire
       customInstructions
-      openingMessageConfig {
-        templateId
-        text {
-          title
-          subtitle
-          transform {
-            x
-            y
-            rotation
-            scale
-          }
-        }
-        theme {
-          font
-          textColor
-        }
-        background {
-          type
-          value
-          overlayOpacity
-          imageTransform {
-            x
-            y
-            scale
-            rotation
-          }
-        }
-        animation {
-          preset
-          durationMs
-        }
-      }
       rsvps {
         id
         guestName
@@ -162,10 +127,6 @@ const InvitationEdit: React.FC = () => {
   const [maxAdditionalGuests, setMaxAdditionalGuests] = useState(0);
   const [attire, setAttire] = useState('');
   const [customInstructions, setCustomInstructions] = useState('');
-  const [openingMessageConfig, setOpeningMessageConfig] = useState<OpeningMessageConfig | null>(
-    null
-  );
-  const [openingEditorOpen, setOpeningEditorOpen] = useState(false);
   const [slug, setSlug] = useState('');
   const [slugError, setSlugError] = useState<string | null>(null);
   const [slugChecking, setSlugChecking] = useState(false);
@@ -256,36 +217,6 @@ const InvitationEdit: React.FC = () => {
       setCustomInstructions(invitation.customInstructions || '');
       setSlug(invitation.slug || '');
       initialSlugRef.current = invitation.slug || '';
-      // Transform GraphQL response to OpeningMessageConfig format
-      if (invitation.openingMessageConfig) {
-        const config = invitation.openingMessageConfig;
-        setOpeningMessageConfig({
-          template_id: config.templateId,
-          text: {
-            title: config.text.title,
-            subtitle: config.text.subtitle,
-          },
-          theme: config.theme
-            ? {
-                font: config.theme.font,
-                text_color: config.theme.textColor,
-              }
-            : undefined,
-          background: config.background
-            ? {
-                type: config.background.type,
-                value: config.background.value,
-                overlay_opacity: config.background.overlayOpacity,
-              }
-            : undefined,
-          animation: config.animation
-            ? {
-                preset: config.animation.preset,
-                duration_ms: config.animation.durationMs,
-              }
-            : undefined,
-        });
-      }
     }
   }, [data]);
 
@@ -350,34 +281,6 @@ const InvitationEdit: React.FC = () => {
                 attire: attire.trim() || null,
                 customInstructions: customInstructions.trim() || null,
                 slug: slug.trim() || null,
-                openingMessageConfig: openingMessageConfig
-                  ? {
-                      templateId: openingMessageConfig.template_id,
-                      text: {
-                        title: openingMessageConfig.text.title,
-                        subtitle: openingMessageConfig.text.subtitle,
-                      },
-                      theme: openingMessageConfig.theme
-                        ? {
-                            font: openingMessageConfig.theme.font,
-                            textColor: openingMessageConfig.theme.text_color,
-                          }
-                        : undefined,
-                      background: openingMessageConfig.background
-                        ? {
-                            type: openingMessageConfig.background.type,
-                            value: openingMessageConfig.background.value,
-                            overlayOpacity: openingMessageConfig.background.overlay_opacity,
-                          }
-                        : undefined,
-                      animation: openingMessageConfig.animation
-                        ? {
-                            preset: openingMessageConfig.animation.preset,
-                            durationMs: openingMessageConfig.animation.duration_ms,
-                          }
-                        : undefined,
-                    }
-                  : null,
               },
             },
           })
@@ -425,34 +328,6 @@ const InvitationEdit: React.FC = () => {
               attire: attire.trim() || null,
               customInstructions: customInstructions.trim() || null,
               slug: slug.trim() || null,
-              openingMessageConfig: openingMessageConfig
-                ? {
-                    templateId: openingMessageConfig.template_id,
-                    text: {
-                      title: openingMessageConfig.text.title,
-                      subtitle: openingMessageConfig.text.subtitle,
-                    },
-                    theme: openingMessageConfig.theme
-                      ? {
-                          font: openingMessageConfig.theme.font,
-                          textColor: openingMessageConfig.theme.text_color,
-                        }
-                      : undefined,
-                    background: openingMessageConfig.background
-                      ? {
-                          type: openingMessageConfig.background.type,
-                          value: openingMessageConfig.background.value,
-                          overlayOpacity: openingMessageConfig.background.overlay_opacity,
-                        }
-                      : undefined,
-                    animation: openingMessageConfig.animation
-                      ? {
-                          preset: openingMessageConfig.animation.preset,
-                          durationMs: openingMessageConfig.animation.duration_ms,
-                        }
-                      : undefined,
-                  }
-                : null,
             },
           },
         });
@@ -532,25 +407,6 @@ const InvitationEdit: React.FC = () => {
             </button>
           )}
         </Field>
-      </FormSection>
-
-      <FormSection
-        title="Opening screen"
-        icon={Wand2}
-        description="An animated intro your guests see before the invitation opens."
-      >
-        {openingMessageConfig && (
-          <div className="rounded-xl border-2 border-ink bg-brand-green-soft p-4 text-[#1d1b2f]">
-            <p className="text-lg font-semibold">&ldquo;{openingMessageConfig.text.title}&rdquo;</p>
-            {openingMessageConfig.text.subtitle && (
-              <p className="mt-1 text-sm opacity-80">{openingMessageConfig.text.subtitle}</p>
-            )}
-          </div>
-        )}
-        <Button type="button" variant="outline" onClick={() => setOpeningEditorOpen(true)}>
-          <Wand2 />
-          {openingMessageConfig ? 'Edit opening screen' : 'Customize opening screen'}
-        </Button>
       </FormSection>
 
       <FormSection title="When & where" icon={Calendar}>
@@ -884,14 +740,6 @@ const InvitationEdit: React.FC = () => {
           setCoverImage(cover);
           setCoverDialogOpen(false);
         }}
-      />
-
-      {/* Opening Message Editor */}
-      <OpeningMessageEditor
-        open={openingEditorOpen}
-        onOpenChange={setOpeningEditorOpen}
-        value={openingMessageConfig}
-        onChange={setOpeningMessageConfig}
       />
     </FormPage>
   );

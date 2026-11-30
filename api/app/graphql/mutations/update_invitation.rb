@@ -16,8 +16,6 @@ module Mutations
     argument :max_additional_guests, Integer, required: false
     argument :attire, String, required: false
     argument :custom_instructions, String, required: false
-    argument :opening_message, String, required: false
-    argument :opening_message_config, Types::OpeningMessageConfigInputType, required: false
     argument :slug, String, required: false
 
     field :invitation, Types::InvitationType, null: true
@@ -57,11 +55,6 @@ module Mutations
       # Always remove file-related attributes as they're not model attributes
       attributes.delete(:cover_image_file)
       attributes.delete(:cover_image_url)
-
-      # Convert opening_message_config to hash if present
-      if attributes[:opening_message_config].present?
-        attributes[:opening_message_config] = attributes[:opening_message_config].to_h
-      end
 
       # Remove nil values
       attributes.compact!

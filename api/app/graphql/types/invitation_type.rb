@@ -17,8 +17,6 @@ module Types
     field :max_additional_guests, Integer, null: false
     field :attire, String, null: true
     field :custom_instructions, String, null: true
-    field :opening_message, String, null: true
-    field :opening_message_config, Types::OpeningMessageConfigType, null: true
     # Moderation state, matching Types::CardType so one admin component can
     # render either product. `locked` refuses new RSVPs; `flagged` hides the
     # invitation from guests; `deleted` is the soft delete admin calls archive.
@@ -100,21 +98,6 @@ module Types
       return nil unless object.cover_image.attached?
 
       Rails.application.routes.url_helpers.rails_blob_url(object.cover_image, only_path: false)
-    end
-
-    def opening_message_config
-      return object.opening_message_config if object.opening_message_config.present?
-
-      # Backward compatibility: generate default config from legacy opening_message
-      return nil unless object.opening_message.present?
-
-      {
-        "template_id" => "classic_centered",
-        "text" => { "title" => object.opening_message, "subtitle" => nil },
-        "theme" => { "font" => "poppins", "text_color" => "#FFFFFF" },
-        "background" => { "type" => "gradient", "value" => "from-purple-400 via-pink-400 to-blue-400", "overlay_opacity" => 0.0 },
-        "animation" => { "preset" => "fade_in", "duration_ms" => 1800 }
-      }
     end
   end
 end

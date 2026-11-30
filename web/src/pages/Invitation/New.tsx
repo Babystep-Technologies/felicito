@@ -11,7 +11,7 @@ import { Field, FormActions, FormPage, FormSection, INPUT_LIKE } from '@/compone
 import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Toaster, toast } from 'sonner';
-import { X, Calendar, Clock, ListChecks, MapPin, PartyPopper, Upload, Wand2 } from 'lucide-react';
+import { X, Calendar, Clock, ListChecks, MapPin, PartyPopper, Upload } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOrganization } from '@/contexts/OrganizationContext';
 import { APP_TOKEN_KEY } from '@/lib/constants';
@@ -19,8 +19,6 @@ import { cn } from '@/lib/utils';
 import { detectTimezone } from '@/lib/timezone';
 import { isInsufficientCreditsError, INSUFFICIENT_CREDITS_REDIRECT } from '@/lib/credits';
 import CoverImageDialog from '../Card/components/CoverImageDialog';
-import { OpeningMessageEditor } from './components/OpeningMessageEditor';
-import type { OpeningMessageConfig } from '@/types/openingMessage';
 import { productById } from '@/config/products';
 import {
   Dialog,
@@ -67,10 +65,6 @@ const InvitationNew: React.FC = () => {
   const [maxAdditionalGuests, setMaxAdditionalGuests] = useState(0);
   const [attire, setAttire] = useState('');
   const [customInstructions, setCustomInstructions] = useState('');
-  const [openingMessageConfig, setOpeningMessageConfig] = useState<OpeningMessageConfig | null>(
-    null
-  );
-  const [openingEditorOpen, setOpeningEditorOpen] = useState(false);
 
   const [createInvitation] = useMutation(CREATE_INVITATION);
 
@@ -119,34 +113,6 @@ const InvitationNew: React.FC = () => {
                 maxAdditionalGuests,
                 attire: attire.trim() || null,
                 customInstructions: customInstructions.trim() || null,
-                openingMessageConfig: openingMessageConfig
-                  ? {
-                      templateId: openingMessageConfig.template_id,
-                      text: {
-                        title: openingMessageConfig.text.title,
-                        subtitle: openingMessageConfig.text.subtitle,
-                      },
-                      theme: openingMessageConfig.theme
-                        ? {
-                            font: openingMessageConfig.theme.font,
-                            textColor: openingMessageConfig.theme.text_color,
-                          }
-                        : undefined,
-                      background: openingMessageConfig.background
-                        ? {
-                            type: openingMessageConfig.background.type,
-                            value: openingMessageConfig.background.value,
-                            overlayOpacity: openingMessageConfig.background.overlay_opacity,
-                          }
-                        : undefined,
-                      animation: openingMessageConfig.animation
-                        ? {
-                            preset: openingMessageConfig.animation.preset,
-                            durationMs: openingMessageConfig.animation.duration_ms,
-                          }
-                        : undefined,
-                    }
-                  : null,
               },
             },
           })
@@ -199,34 +165,6 @@ const InvitationNew: React.FC = () => {
               maxAdditionalGuests,
               attire: attire.trim() || null,
               customInstructions: customInstructions.trim() || null,
-              openingMessageConfig: openingMessageConfig
-                ? {
-                    templateId: openingMessageConfig.template_id,
-                    text: {
-                      title: openingMessageConfig.text.title,
-                      subtitle: openingMessageConfig.text.subtitle,
-                    },
-                    theme: openingMessageConfig.theme
-                      ? {
-                          font: openingMessageConfig.theme.font,
-                          textColor: openingMessageConfig.theme.text_color,
-                        }
-                      : undefined,
-                    background: openingMessageConfig.background
-                      ? {
-                          type: openingMessageConfig.background.type,
-                          value: openingMessageConfig.background.value,
-                          overlayOpacity: openingMessageConfig.background.overlay_opacity,
-                        }
-                      : undefined,
-                    animation: openingMessageConfig.animation
-                      ? {
-                          preset: openingMessageConfig.animation.preset,
-                          durationMs: openingMessageConfig.animation.duration_ms,
-                        }
-                      : undefined,
-                  }
-                : null,
             },
           },
         });
@@ -299,25 +237,6 @@ const InvitationNew: React.FC = () => {
             </button>
           )}
         </Field>
-      </FormSection>
-
-      <FormSection
-        title="Opening screen"
-        icon={Wand2}
-        description="An animated intro your guests see before the invitation opens."
-      >
-        {openingMessageConfig && (
-          <div className="rounded-xl border-2 border-ink bg-brand-green-soft p-4 text-[#1d1b2f]">
-            <p className="text-lg font-semibold">&ldquo;{openingMessageConfig.text.title}&rdquo;</p>
-            {openingMessageConfig.text.subtitle && (
-              <p className="mt-1 text-sm opacity-80">{openingMessageConfig.text.subtitle}</p>
-            )}
-          </div>
-        )}
-        <Button type="button" variant="outline" onClick={() => setOpeningEditorOpen(true)}>
-          <Wand2 />
-          {openingMessageConfig ? 'Edit opening screen' : 'Customize opening screen'}
-        </Button>
       </FormSection>
 
       <FormSection title="When & where" icon={Calendar}>
@@ -591,14 +510,6 @@ const InvitationNew: React.FC = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
-      {/* Opening Message Editor */}
-      <OpeningMessageEditor
-        open={openingEditorOpen}
-        onOpenChange={setOpeningEditorOpen}
-        value={openingMessageConfig}
-        onChange={setOpeningMessageConfig}
-      />
     </FormPage>
   );
 };

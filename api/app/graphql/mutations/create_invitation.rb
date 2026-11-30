@@ -15,8 +15,6 @@ module Mutations
     argument :max_additional_guests, Integer, required: false, default_value: 0
     argument :attire, String, required: false
     argument :custom_instructions, String, required: false
-    argument :opening_message, String, required: false
-    argument :opening_message_config, Types::OpeningMessageConfigInputType, required: false
     argument :slug, String, required: false
     # Blank means Personal. Validated below rather than read from the user's
     # active_organization_id: the client owns the context, the server checks it.
@@ -38,8 +36,6 @@ module Mutations
       max_additional_guests: 0,
       attire: nil,
       custom_instructions: nil,
-      opening_message: nil,
-      opening_message_config: nil,
       slug: nil,
       organization_id: nil
     )
@@ -66,8 +62,6 @@ module Mutations
         max_additional_guests: max_additional_guests,
         attire: attire,
         custom_instructions: custom_instructions,
-        opening_message: opening_message,
-        opening_message_config: opening_message_config&.to_h,
         external_id: SecureRandom.uuid,
         slug: slug,
         organization: organization
