@@ -44,7 +44,7 @@ export default function Faq() {
   return (
     <section className="pt-16 pb-24 px-4 md:px-8 max-w-3xl mx-auto">
       <div className="text-center mb-10">
-        <h2 className="text-4xl md:text-5xl text-foreground">Questions, answered</h2>
+        <h2 className="text-4xl md:text-5xl text-foreground">Frequently Asked Questions</h2>
       </div>
 
       <Accordion type="multiple" className="w-full space-y-4">
