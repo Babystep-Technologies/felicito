@@ -1,9 +1,19 @@
-import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
-import { Eye, Pencil, Trash2 } from 'lucide-react';
+import { Edit2, Eye, MoreHorizontal } from 'lucide-react';
+import * as motion from 'motion/react-client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
+import { isMobile } from '@/lib/utils';
 import { occasionLabel } from '@/lib/wishList';
 
 export interface DashboardRegistry {
@@ -22,9 +32,14 @@ interface RegistriesListProps {
   limit?: number;
 }
 
-/** The dashboard's registries list (#245): one card per registry, with edit and delete. */
+/**
+ * The dashboard's registries list (#245): one card per registry. Like the card and invitation
+ * lists, the card opens the registry and its actions sit behind a "more" button: a dropdown on
+ * desktop, a slide-up sheet on mobile.
+ */
 export const RegistriesList: React.FC<RegistriesListProps> = ({ registries, onDelete, limit }) => {
   const navigate = useNavigate();
+  const [openSheetRegistryId, setOpenSheetRegistryId] = useState<string | null>(null);
 
   // The dashboard's ProductSection owns the empty state and the create button.
   if (registries.length === 0) return null;
@@ -36,9 +51,14 @@ export const RegistriesList: React.FC<RegistriesListProps> = ({ registries, onDe
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
         {visibleRegistries.map(registry => {
           const occasion = occasionLabel(registry.occasion);
+          const onEdit = () => navigate(`/registry/${registry.externalId}/edit`);
+          const onPreview = () => navigate(`/registry/${registry.externalId}`);
           return (
             <Card key={registry.externalId} className="pop-hover">
-              <CardContent className="flex h-full flex-col gap-3 p-5">
+              <CardContent
+                className="flex h-full cursor-pointer flex-col gap-3 p-5"
+                onClick={onPreview}
+              >
                 <div>
                   <h3 className="line-clamp-2 text-xl text-foreground">{registry.title}</h3>
                   <p className="text-sm text-muted-foreground">
@@ -62,27 +82,89 @@ export const RegistriesList: React.FC<RegistriesListProps> = ({ registries, onDe
                           : '')
                       : `${registry.items.length} ${registry.items.length === 1 ? 'item' : 'items'}`}
                 </p>
-                <div className="mt-auto flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => navigate(`/registry/${registry.externalId}/edit`)}
-                  >
-                    <Pencil className="mr-1 h-4 w-4" /> Edit
-                  </Button>
-                  <Button variant="outline" size="sm" asChild>
-                    <Link to={`/registry/${registry.externalId}`}>
-                      <Eye className="mr-1 h-4 w-4" /> View
-                    </Link>
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-destructive"
-                    onClick={() => onDelete(registry.externalId)}
-                  >
-                    <Trash2 className="mr-1 h-4 w-4" /> Delete
-                  </Button>
+                <div className="mt-auto flex justify-end" onClick={e => e.stopPropagation()}>
+                  {isMobile() ? (
+                    <>
+                      <Button
+                        size="icon"
+                        aria-label="More actions"
+                        className="bg-card text-foreground rounded-full border-2 border-ink shadow-pop-sm hover:bg-muted p-2"
+                        onClick={() => setOpenSheetRegistryId(registry.externalId)}
+                      >
+                        <MoreHorizontal className="w-4 h-4" />
+                      </Button>
+                      <Sheet
+                        open={openSheetRegistryId === registry.externalId}
+                        onOpenChange={() => setOpenSheetRegistryId(null)}
+                      >
+                        <SheetContent side="bottom" className="text-black space-y-4 p-4 pb-12">
+                          <motion.div
+                            key="mobile-sheet"
+                            initial={{ opacity: 0, scale: 0.95 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.95 }}
+                            transition={{ duration: 0.25, ease: 'easeOut' }}
+                            className="text-black space-y-4 p-4 pb-12"
+                          >
+                            <SheetHeader>
+                              <SheetTitle>Registry Options</SheetTitle>
+                            </SheetHeader>
+                            <Button
+                              variant="ghost"
+                              className="w-full justify-start"
+                              onClick={onEdit}
+                            >
+                              <Edit2 className="w-4 h-4 mr-2" /> Edit
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              className="w-full justify-start"
+                              onClick={onPreview}
+                            >
+                              <Eye className="w-4 h-4 mr-2" /> Preview
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              className="w-full justify-start text-red-600"
+                              onClick={() => {
+                                setOpenSheetRegistryId(null);
+                                onDelete(registry.externalId);
+                              }}
+                            >
+                              Delete
+                            </Button>
+                          </motion.div>
+                        </SheetContent>
+                      </Sheet>
+                    </>
+                  ) : (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          size="icon"
+                          aria-label="More actions"
+                          className="bg-card text-foreground rounded-full border-2 border-ink shadow-pop-sm hover:bg-muted p-2"
+                        >
+                          <MoreHorizontal className="w-4 h-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={onEdit}>
+                          <Edit2 className="w-4 h-4 mr-2" /> Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={onPreview}>
+                          <Eye className="w-4 h-4 mr-2" /> Preview
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          onClick={() => onDelete(registry.externalId)}
+                          className="text-red-600"
+                        >
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
                 </div>
               </CardContent>
             </Card>
