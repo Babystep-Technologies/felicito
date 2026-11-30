@@ -7,6 +7,8 @@ module Mutations
     argument :title, String, required: false
     argument :description, String, required: false
     argument :location, String, required: false
+    # Sent alongside `location`; null clears it (the host typed an address instead).
+    argument :place, Types::InvitationPlaceInputType, required: false
     argument :event_date, GraphQL::Types::ISO8601Date, required: false
     argument :event_time, String, required: false
     argument :event_timezone, String, required: false
@@ -55,6 +57,11 @@ module Mutations
       # Always remove file-related attributes as they're not model attributes
       attributes.delete(:cover_image_file)
       attributes.delete(:cover_image_url)
+
+      # `place: null` is meaningful (clear it), so it is pulled out before nils are dropped.
+      if attributes.key?(:place)
+        invitation.place = attributes.delete(:place)&.to_h
+      end
 
       # Remove nil values
       attributes.compact!

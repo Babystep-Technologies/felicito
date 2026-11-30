@@ -7,6 +7,7 @@ import React from 'react';
 import { gql, useQuery } from '@apollo/client';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
+import { mapsSearchUrl } from '@/types/invitationPlace';
 import { ArrowLeft, Calendar, Copy, Eye, MapPin, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -115,7 +116,14 @@ const HostView: React.FC<Props> = ({
               {location && (
                 <div className="flex items-center gap-2">
                   <MapPin className="h-4 w-4" />
-                  {location}
+                  <a
+                    href={mapsSearchUrl(location)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline-offset-2 hover:underline"
+                  >
+                    {location}
+                  </a>
                 </div>
               )}
             </div>

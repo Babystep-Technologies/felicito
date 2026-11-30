@@ -13,6 +13,7 @@ class Mutations::CreateInvitation
       event_time: ::String,
       description: T.nilable(::String),
       location: T.nilable(::String),
+      place: T.nilable(::Types::InvitationPlaceInputType),
       event_timezone: T.nilable(::String),
       rsvp_deadline: T.nilable(::Date),
       cover_image_file: T.untyped,
@@ -24,5 +25,5 @@ class Mutations::CreateInvitation
       organization_id: T.nilable(::String)
     ).returns(T.untyped)
   end
-  def resolve(title:, event_date:, event_time:, description: T.unsafe(nil), location: T.unsafe(nil), event_timezone: T.unsafe(nil), rsvp_deadline: T.unsafe(nil), cover_image_file: T.unsafe(nil), cover_image_url: T.unsafe(nil), max_additional_guests: T.unsafe(nil), attire: T.unsafe(nil), custom_instructions: T.unsafe(nil), slug: T.unsafe(nil), organization_id: T.unsafe(nil)); end
+  def resolve(title:, event_date:, event_time:, description: T.unsafe(nil), location: T.unsafe(nil), place: T.unsafe(nil), event_timezone: T.unsafe(nil), rsvp_deadline: T.unsafe(nil), cover_image_file: T.unsafe(nil), cover_image_url: T.unsafe(nil), max_additional_guests: T.unsafe(nil), attire: T.unsafe(nil), custom_instructions: T.unsafe(nil), slug: T.unsafe(nil), organization_id: T.unsafe(nil)); end
 end

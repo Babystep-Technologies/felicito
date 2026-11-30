@@ -6,7 +6,6 @@ import { Card } from '@/components/ui/card';
 import {
   Calendar,
   Clock,
-  MapPin,
   Users,
   Sparkles,
   CalendarPlus,
@@ -17,6 +16,8 @@ import {
 import RSVPForm from './components/RSVPForm';
 import RSVPGuestEntry from './components/RSVPGuestEntry';
 import HostView from './components/HostView';
+import LocationDetails from './components/LocationDetails';
+import { INVITATION_PLACE_FIELDS } from '@/types/invitationPlace';
 import LoadingScreen from '@/components/Loading';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -47,6 +48,9 @@ const GET_INVITATION = gql`
       title
       description
       location
+      place {
+        ${INVITATION_PLACE_FIELDS}
+      }
       eventDate
       eventTime
       eventTimezone
@@ -402,15 +406,7 @@ const InvitationView: React.FC = () => {
               </div>
 
               {invitation.location && (
-                <div className="flex items-start gap-4">
-                  <div className="bg-gradient-to-br from-green-400 to-green-600 p-3 rounded-xl">
-                    <MapPin className="w-6 h-6 text-white" />
-                  </div>
-                  <div>
-                    <div className="font-semibold text-gray-600">Location</div>
-                    <div className="text-xl font-bold">{invitation.location}</div>
-                  </div>
-                </div>
+                <LocationDetails location={invitation.location} place={invitation.place} />
               )}
             </Card>
 

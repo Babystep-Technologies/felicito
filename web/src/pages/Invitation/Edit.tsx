@@ -5,6 +5,11 @@ import { format, parse } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AddressAutocomplete } from '@/components/ui/address-autocomplete';
+import {
+  type InvitationPlace,
+  INVITATION_PLACE_FIELDS,
+  toPlaceInput,
+} from '@/types/invitationPlace';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Field, FormActions, FormPage, FormSection, INPUT_LIKE } from '@/components/form/FormKit';
@@ -43,6 +48,9 @@ const GET_INVITATION = gql`
       title
       description
       location
+      place {
+        ${INVITATION_PLACE_FIELDS}
+      }
       eventDate
       eventTime
       eventTimezone
@@ -117,6 +125,8 @@ const InvitationEdit: React.FC = () => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState('');
+  // Set when the host picks a suggested place; typing clears it, since the text no longer matches.
+  const [place, setPlace] = useState<InvitationPlace | null>(null);
   const [eventDate, setEventDate] = useState<Date | undefined>(undefined);
   const [eventTime, setEventTime] = useState('');
   const [eventTimezone, setEventTimezone] = useState(() => detectTimezone());
@@ -201,6 +211,7 @@ const InvitationEdit: React.FC = () => {
       setTitle(invitation.title || '');
       setDescription(invitation.description || '');
       setLocation(invitation.location || '');
+      setPlace(invitation.place ?? null);
       setEventDate(
         invitation.eventDate ? parse(invitation.eventDate, 'yyyy-MM-dd', new Date()) : undefined
       );
@@ -272,6 +283,7 @@ const InvitationEdit: React.FC = () => {
                 title,
                 description: description || null,
                 location: location || null,
+                place: toPlaceInput(place),
                 eventDate: eventDate ? format(eventDate, 'yyyy-MM-dd') : null,
                 eventTime,
                 eventTimezone: eventTimezone || null,
@@ -319,6 +331,7 @@ const InvitationEdit: React.FC = () => {
               title,
               description: description || null,
               location: location || null,
+              place: toPlaceInput(place),
               eventDate: eventDate ? format(eventDate, 'yyyy-MM-dd') : null,
               eventTime,
               eventTimezone: eventTimezone || null,
@@ -530,7 +543,11 @@ const InvitationEdit: React.FC = () => {
             id="location"
             placeholder="123 Party Street, Chicago, IL"
             value={location}
-            onChange={setLocation}
+            onChange={value => {
+              setLocation(value);
+              setPlace(null);
+            }}
+            onSelect={prediction => setPlace(prediction.place ?? null)}
             className="border-2"
           />
         </div>

@@ -9,6 +9,8 @@ module Types
     field :title, String, null: false
     field :description, String, null: true
     field :location, String, null: true
+    # Null when the host typed an address rather than picking a suggested place.
+    field :place, Types::InvitationPlaceType, null: true
     field :event_date, GraphQL::Types::ISO8601Date, null: false
     field :event_time, String, null: false
     field :event_timezone, String, null: true
