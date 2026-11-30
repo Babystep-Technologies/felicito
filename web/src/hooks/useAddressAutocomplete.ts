@@ -1,10 +1,13 @@
 import { useState, useRef, useCallback } from 'react';
+import type { InvitationPlace } from '@/types/invitationPlace';
 
 export interface PlacePrediction {
   placeId: string;
   description: string;
   mainText: string;
   secondaryText?: string;
+  /** Coordinates and public details, so a picked place can render as a place card. */
+  place?: InvitationPlace;
 }
 
 interface UseAddressAutocompleteOptions {
@@ -43,6 +46,46 @@ interface NominatimResult {
   osm_id: number;
   display_name: string;
   address: NominatimAddress;
+  lat: string;
+  lon: string;
+  name?: string;
+  class?: string;
+  type?: string;
+  extratags?: Record<string, string> | null;
+}
+
+// OpenStreetMap classes that are venues (a restaurant, a park) rather than a street address.
+const VENUE_CLASSES = new Set([
+  'amenity',
+  'shop',
+  'leisure',
+  'tourism',
+  'historic',
+  'club',
+  'craft',
+  'office',
+  'sport',
+]);
+
+function toPlace(result: NominatimResult): InvitationPlace | undefined {
+  const lat = Number(result.lat);
+  const lon = Number(result.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return undefined;
+
+  const tags = result.extratags ?? {};
+  const isVenue = Boolean(result.class && VENUE_CLASSES.has(result.class) && result.name);
+  return {
+    name: isVenue ? result.name : null,
+    category: isVenue ? (result.type ?? null) : null,
+    lat,
+    lon,
+    osmType: result.osm_type,
+    osmId: String(result.osm_id),
+    website: tags.website || tags['contact:website'] || null,
+    phone: tags.phone || tags['contact:phone'] || null,
+    openingHours: tags.opening_hours || null,
+    cuisine: tags.cuisine || null,
+  };
 }
 
 function formatNominatimResult(result: NominatimResult): PlacePrediction {
@@ -85,6 +128,7 @@ function formatNominatimResult(result: NominatimResult): PlacePrediction {
     description,
     mainText: mainText || city || result.display_name.split(',')[0],
     secondaryText: secondaryText || undefined,
+    place: toPlace(result),
   };
 }
 
@@ -138,6 +182,7 @@ export function useAddressAutocomplete(
             q: input,
             format: 'json',
             addressdetails: '1',
+            extratags: '1',
             limit: limit.toString(),
           });
 

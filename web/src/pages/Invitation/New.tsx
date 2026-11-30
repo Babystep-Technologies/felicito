@@ -5,6 +5,7 @@ import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AddressAutocomplete } from '@/components/ui/address-autocomplete';
+import { type InvitationPlace, toPlaceInput } from '@/types/invitationPlace';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Field, FormActions, FormPage, FormSection, INPUT_LIKE } from '@/components/form/FormKit';
@@ -55,6 +56,8 @@ const InvitationNew: React.FC = () => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState('');
+  // Set when the host picks a suggested place; typing clears it, since the text no longer matches.
+  const [place, setPlace] = useState<InvitationPlace | null>(null);
   const [eventDate, setEventDate] = useState<Date | undefined>(undefined);
   const [eventTime, setEventTime] = useState('');
   const [eventTimezone, setEventTimezone] = useState(() => detectTimezone());
@@ -104,6 +107,7 @@ const InvitationNew: React.FC = () => {
                 title,
                 description: description || null,
                 location: location || null,
+                place: toPlaceInput(place),
                 eventDate: eventDate ? format(eventDate, 'yyyy-MM-dd') : null,
                 eventTime,
                 eventTimezone: eventTimezone || null,
@@ -156,6 +160,7 @@ const InvitationNew: React.FC = () => {
               title,
               description: description || null,
               location: location || null,
+              place: toPlaceInput(place),
               eventDate: eventDate ? format(eventDate, 'yyyy-MM-dd') : null,
               eventTime,
               eventTimezone: eventTimezone || null,
@@ -360,7 +365,11 @@ const InvitationNew: React.FC = () => {
             id="location"
             placeholder="123 Party Street, Chicago, IL"
             value={location}
-            onChange={setLocation}
+            onChange={value => {
+              setLocation(value);
+              setPlace(null);
+            }}
+            onSelect={prediction => setPlace(prediction.place ?? null)}
             className="border-2"
           />
         </div>

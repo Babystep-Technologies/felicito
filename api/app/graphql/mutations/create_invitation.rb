@@ -6,6 +6,7 @@ module Mutations
     argument :title, String, required: true
     argument :description, String, required: false
     argument :location, String, required: false
+    argument :place, Types::InvitationPlaceInputType, required: false
     argument :event_date, GraphQL::Types::ISO8601Date, required: true
     argument :event_time, String, required: true
     argument :event_timezone, String, required: false
@@ -29,6 +30,7 @@ module Mutations
       event_time:,
       description: nil,
       location: nil,
+      place: nil,
       event_timezone: nil,
       rsvp_deadline: nil,
       cover_image_file: nil,
@@ -55,6 +57,7 @@ module Mutations
         title: title,
         description: description,
         location: location,
+        place: place&.to_h,
         event_date: event_date,
         event_time: formatted_time,
         event_timezone: event_timezone,

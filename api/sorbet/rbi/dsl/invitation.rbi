@@ -1470,6 +1470,51 @@ class Invitation
     sig { void }
     def organization_id_will_change!; end
 
+    sig { returns(T.untyped) }
+    def place; end
+
+    sig { params(value: T.untyped).returns(T.untyped) }
+    def place=(value); end
+
+    sig { returns(T::Boolean) }
+    def place?; end
+
+    sig { returns(T.untyped) }
+    def place_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def place_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def place_came_from_user?; end
+
+    sig { returns(T.nilable([T.untyped, T.untyped])) }
+    def place_change; end
+
+    sig { returns(T.nilable([T.untyped, T.untyped])) }
+    def place_change_to_be_saved; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def place_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.untyped) }
+    def place_in_database; end
+
+    sig { returns(T.nilable([T.untyped, T.untyped])) }
+    def place_previous_change; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def place_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.untyped) }
+    def place_previously_was; end
+
+    sig { returns(T.untyped) }
+    def place_was; end
+
+    sig { void }
+    def place_will_change!; end
+
     sig { returns(T.nilable(::Integer)) }
     def registry_id; end
 
@@ -1620,6 +1665,9 @@ class Invitation
 
     sig { void }
     def restore_organization_id!; end
+
+    sig { void }
+    def restore_place!; end
 
     sig { void }
     def restore_registry_id!; end
@@ -1791,6 +1839,12 @@ class Invitation
 
     sig { returns(T::Boolean) }
     def saved_change_to_organization_id?; end
+
+    sig { returns(T.nilable([T.untyped, T.untyped])) }
+    def saved_change_to_place; end
+
+    sig { returns(T::Boolean) }
+    def saved_change_to_place?; end
 
     sig { returns(T.nilable([T.nilable(::Integer), T.nilable(::Integer)])) }
     def saved_change_to_registry_id; end
@@ -2070,6 +2124,9 @@ class Invitation
 
     sig { returns(T::Boolean) }
     def will_save_change_to_organization_id?; end
+
+    sig { returns(T::Boolean) }
+    def will_save_change_to_place?; end
 
     sig { returns(T::Boolean) }
     def will_save_change_to_registry_id?; end

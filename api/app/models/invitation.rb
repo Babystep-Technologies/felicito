@@ -80,6 +80,23 @@ class Invitation < ApplicationRecord
     )
   end
 
+  # The structured place behind `location`. Normalized on
+  # write, since it comes from the host's browser — see InvitationPlace. The
+  # venue image is server-fetched: a client value is ignored, and re-saving the
+  # same venue keeps the one already found instead of fetching it again.
+  def place=(value)
+    normalized = InvitationPlace.normalize(value)
+    normalized&.delete("image_url")
+    previous = place
+    if normalized && previous.is_a?(Hash) && previous["image_url"].present? &&
+        previous["website"].present? && previous["website"] == normalized["website"]
+      normalized["image_url"] = previous["image_url"]
+    end
+    super(normalized)
+  end
+
+  after_commit :fetch_place_image, if: :saved_change_to_place?
+
   def self.admin_preloads
     [ :user, :organization ]
   end
@@ -91,6 +108,13 @@ class Invitation < ApplicationRecord
   end
 
   private
+
+  def fetch_place_image
+    website = place.is_a?(Hash) ? place["website"] : nil
+    return if website.blank? || place["image_url"].present?
+
+    FetchInvitationPlaceImageJob.perform_later(id, website)
+  end
 
   def slug_present?
     slug.present?
