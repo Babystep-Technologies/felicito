@@ -48,12 +48,6 @@ class Invitation < ApplicationRecord
 
   # Validate event_time format (HH:MM)
   validate :event_time_format
-  validate :opening_message_config_structure
-
-  VALID_TEMPLATES = %w[classic_centered bold_left minimal_bottom elegant_split playful_stacked modern_gradient].freeze
-  VALID_ANIMATIONS = %w[fade_in typewriter slide_up confetti_pop bounce_in sparkle].freeze
-  VALID_FONTS = %w[poppins playfair montserrat dancing_script].freeze
-  VALID_BACKGROUND_TYPES = %w[color gradient image].freeze
 
   # Archived invitations are hidden everywhere, the way archived cards are. The
   # only writer is Mutations::UpdateInvitationByAdmin — there is no user-facing
@@ -112,48 +106,6 @@ class Invitation < ApplicationRecord
 
     unless T.must(event_time).match?(/\A([01]\d|2[0-3]):([0-5]\d)\z/)
       errors.add(:event_time, "must be in HH:MM format (e.g., 14:00)")
-    end
-  end
-
-  def opening_message_config_structure
-    return if opening_message_config.blank?
-
-    config = opening_message_config.with_indifferent_access
-
-    # Validate template_id
-    if config[:template_id].present? && !VALID_TEMPLATES.include?(config[:template_id])
-      errors.add(:opening_message_config, "has invalid template_id")
-    end
-
-    # Validate text structure
-    if config[:text].present?
-      unless config[:text].is_a?(Hash) && config[:text][:title].present?
-        errors.add(:opening_message_config, "text must include a title")
-      end
-    end
-
-    # Validate theme structure
-    if config[:theme].present?
-      theme = config[:theme]
-      if theme[:font].present? && !VALID_FONTS.include?(theme[:font])
-        errors.add(:opening_message_config, "has invalid font")
-      end
-    end
-
-    # Validate background structure
-    if config[:background].present?
-      bg = config[:background]
-      if bg[:type].present? && !VALID_BACKGROUND_TYPES.include?(bg[:type])
-        errors.add(:opening_message_config, "has invalid background type")
-      end
-    end
-
-    # Validate animation structure
-    if config[:animation].present?
-      anim = config[:animation]
-      if anim[:preset].present? && !VALID_ANIMATIONS.include?(anim[:preset])
-        errors.add(:opening_message_config, "has invalid animation preset")
-      end
     end
   end
 end

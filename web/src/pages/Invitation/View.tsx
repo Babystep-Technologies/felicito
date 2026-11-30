@@ -16,13 +16,10 @@ import {
 } from 'lucide-react';
 import RSVPForm from './components/RSVPForm';
 import RSVPGuestEntry from './components/RSVPGuestEntry';
-import OpeningScreen from './components/OpeningScreen';
-import { OpeningMessagePlayer } from './components/OpeningMessagePlayer';
 import HostView from './components/HostView';
 import LoadingScreen from '@/components/Loading';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
-import type { OpeningMessageConfig } from '@/types/openingMessage';
 
 interface ExistingRsvp {
   id: string;
@@ -60,39 +57,6 @@ const GET_INVITATION = gql`
       maxAdditionalGuests
       attire
       customInstructions
-      openingMessage
-      openingMessageConfig {
-        templateId
-        text {
-          title
-          subtitle
-          transform {
-            x
-            y
-            rotation
-            scale
-          }
-        }
-        theme {
-          font
-          textColor
-        }
-        background {
-          type
-          value
-          overlayOpacity
-          imageTransform {
-            x
-            y
-            scale
-            rotation
-          }
-        }
-        animation {
-          preset
-          durationMs
-        }
-      }
       user {
         id
       }
@@ -151,7 +115,6 @@ const CHECK_RSVP = gql`
   }
 `;
 
-const getSessionStorageKey = (invitationId: string) => `invitation_opened_${invitationId}`;
 const getRsvpEmailKey = (invitationId: string) => `rsvp_email_${invitationId}`;
 const getLocalStorageRsvpKey = (invitationId: string) => `felicito_rsvp_${invitationId}`;
 
@@ -162,8 +125,6 @@ const InvitationView: React.FC = () => {
   const [hasRSVPd, setHasRSVPd] = useState(false);
   const [rsvpStatus, setRsvpStatus] = useState<string | null>(null);
   const [calendarLinks, setCalendarLinks] = useState<CalendarLinks | null>(null);
-  const [isOpened, setIsOpened] = useState(false);
-  const [isRevealing, setIsRevealing] = useState(false);
   const [isGuestMode, setIsGuestMode] = useState(false);
   const [existingRsvp, setExistingRsvp] = useState<ExistingRsvp | null>(null);
   const [isUpdatingRsvp, setIsUpdatingRsvp] = useState(false);
@@ -200,16 +161,6 @@ const InvitationView: React.FC = () => {
     },
   });
 
-  // Check storage on mount for opened state
-  useEffect(() => {
-    if (id) {
-      const wasOpened = sessionStorage.getItem(getSessionStorageKey(id));
-      if (wasOpened === 'true') {
-        setIsOpened(true);
-      }
-    }
-  }, [id]);
-
   // Check for existing RSVP once invitation is loaded
   useEffect(() => {
     if (id && invitation?.id) {
@@ -229,16 +180,6 @@ const InvitationView: React.FC = () => {
     }
   }, [id, invitation?.id, user?.email, checkRsvp]);
 
-  const handleOpenInvitation = () => {
-    if (id) {
-      sessionStorage.setItem(getSessionStorageKey(id), 'true');
-    }
-    setIsRevealing(true);
-    // Small delay for the fade-out animation before showing content
-    setTimeout(() => {
-      setIsOpened(true);
-    }, 300);
-  };
   const rsvpCounts = invitation?.rsvpCounts || {
     going: 0,
     maybe: 0,
@@ -269,42 +210,6 @@ const InvitationView: React.FC = () => {
     );
   }
 
-  // Transform GraphQL response to OpeningMessageConfig format
-  const getOpeningMessageConfig = (): OpeningMessageConfig | null => {
-    if (invitation.openingMessageConfig) {
-      const config = invitation.openingMessageConfig;
-      return {
-        template_id: config.templateId,
-        text: {
-          title: config.text.title,
-          subtitle: config.text.subtitle,
-        },
-        theme: config.theme
-          ? {
-              font: config.theme.font,
-              text_color: config.theme.textColor,
-            }
-          : undefined,
-        background: config.background
-          ? {
-              type: config.background.type,
-              value: config.background.value,
-              overlay_opacity: config.background.overlayOpacity,
-            }
-          : undefined,
-        animation: config.animation
-          ? {
-              preset: config.animation.preset,
-              duration_ms: config.animation.durationMs,
-            }
-          : undefined,
-      };
-    }
-    return null;
-  };
-
-  const openingConfig = getOpeningMessageConfig();
-
   if (isCreator && !viewAsGuest) {
     return (
       <HostView
@@ -315,28 +220,6 @@ const InvitationView: React.FC = () => {
         location={invitation.location}
         onViewAsGuest={() => setViewAsGuest(true)}
       />
-    );
-  }
-
-  // Show opening screen if not yet opened (skip for creators)
-  if (!isOpened && !isCreator) {
-    // Use new OpeningMessagePlayer if config exists
-    if (openingConfig) {
-      return (
-        <OpeningMessagePlayer
-          config={openingConfig}
-          onComplete={handleOpenInvitation}
-          isVisible={!isRevealing}
-        />
-      );
-    }
-    // Fallback to legacy OpeningScreen
-    return (
-      <div
-        className={`transition-opacity duration-300 ${isRevealing ? 'opacity-0' : 'opacity-100'}`}
-      >
-        <OpeningScreen message={invitation.openingMessage} onOpen={handleOpenInvitation} />
-      </div>
     );
   }
 

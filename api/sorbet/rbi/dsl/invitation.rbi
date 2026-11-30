@@ -1425,96 +1425,6 @@ class Invitation
     sig { void }
     def max_additional_guests_will_change!; end
 
-    sig { returns(T.nilable(::String)) }
-    def opening_message; end
-
-    sig { params(value: T.nilable(::String)).returns(T.nilable(::String)) }
-    def opening_message=(value); end
-
-    sig { returns(T::Boolean) }
-    def opening_message?; end
-
-    sig { returns(T.nilable(::String)) }
-    def opening_message_before_last_save; end
-
-    sig { returns(T.untyped) }
-    def opening_message_before_type_cast; end
-
-    sig { returns(T::Boolean) }
-    def opening_message_came_from_user?; end
-
-    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
-    def opening_message_change; end
-
-    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
-    def opening_message_change_to_be_saved; end
-
-    sig { params(from: T.nilable(::String), to: T.nilable(::String)).returns(T::Boolean) }
-    def opening_message_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.untyped) }
-    def opening_message_config; end
-
-    sig { params(value: T.untyped).returns(T.untyped) }
-    def opening_message_config=(value); end
-
-    sig { returns(T::Boolean) }
-    def opening_message_config?; end
-
-    sig { returns(T.untyped) }
-    def opening_message_config_before_last_save; end
-
-    sig { returns(T.untyped) }
-    def opening_message_config_before_type_cast; end
-
-    sig { returns(T::Boolean) }
-    def opening_message_config_came_from_user?; end
-
-    sig { returns(T.nilable([T.untyped, T.untyped])) }
-    def opening_message_config_change; end
-
-    sig { returns(T.nilable([T.untyped, T.untyped])) }
-    def opening_message_config_change_to_be_saved; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def opening_message_config_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.untyped) }
-    def opening_message_config_in_database; end
-
-    sig { returns(T.nilable([T.untyped, T.untyped])) }
-    def opening_message_config_previous_change; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def opening_message_config_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.untyped) }
-    def opening_message_config_previously_was; end
-
-    sig { returns(T.untyped) }
-    def opening_message_config_was; end
-
-    sig { void }
-    def opening_message_config_will_change!; end
-
-    sig { returns(T.nilable(::String)) }
-    def opening_message_in_database; end
-
-    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
-    def opening_message_previous_change; end
-
-    sig { params(from: T.nilable(::String), to: T.nilable(::String)).returns(T::Boolean) }
-    def opening_message_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def opening_message_previously_was; end
-
-    sig { returns(T.nilable(::String)) }
-    def opening_message_was; end
-
-    sig { void }
-    def opening_message_will_change!; end
-
     sig { returns(T.nilable(::Integer)) }
     def organization_id; end
 
@@ -1709,12 +1619,6 @@ class Invitation
     def restore_max_additional_guests!; end
 
     sig { void }
-    def restore_opening_message!; end
-
-    sig { void }
-    def restore_opening_message_config!; end
-
-    sig { void }
     def restore_organization_id!; end
 
     sig { void }
@@ -1881,18 +1785,6 @@ class Invitation
 
     sig { returns(T::Boolean) }
     def saved_change_to_max_additional_guests?; end
-
-    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
-    def saved_change_to_opening_message; end
-
-    sig { returns(T::Boolean) }
-    def saved_change_to_opening_message?; end
-
-    sig { returns(T.nilable([T.untyped, T.untyped])) }
-    def saved_change_to_opening_message_config; end
-
-    sig { returns(T::Boolean) }
-    def saved_change_to_opening_message_config?; end
 
     sig { returns(T.nilable([T.nilable(::Integer), T.nilable(::Integer)])) }
     def saved_change_to_organization_id; end
@@ -2175,12 +2067,6 @@ class Invitation
 
     sig { returns(T::Boolean) }
     def will_save_change_to_max_additional_guests?; end
-
-    sig { returns(T::Boolean) }
-    def will_save_change_to_opening_message?; end
-
-    sig { returns(T::Boolean) }
-    def will_save_change_to_opening_message_config?; end
 
     sig { returns(T::Boolean) }
     def will_save_change_to_organization_id?; end
