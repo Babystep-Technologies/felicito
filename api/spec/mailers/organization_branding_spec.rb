@@ -5,7 +5,7 @@ require 'rails_helper'
 # as importantly, what it must never reach.
 RSpec.describe 'organization branding', type: :mailer do
   let(:frontend_url) { 'https://example.com' }
-  let(:felicito_logo_url) { 'https://cdn.example.com/logo.gif' }
+  let(:felicito_logo_url) { "#{frontend_url}/email/wordmark.png?v=#{MailerHelper::ASSET_VERSION}" }
 
   let(:owner) { create(:user) }
   let(:organization) do
@@ -17,17 +17,9 @@ RSpec.describe 'organization branding', type: :mailer do
            email_reply_to: 'people@acme.example')
   end
 
-  around do |example|
-    original_logo = Rails.application.config.x.app_logo_for_email
-    Rails.application.config.x.app_logo_for_email = felicito_logo_url
-    example.run
-    Rails.application.config.x.app_logo_for_email = original_logo
-  end
-
   before do
     allow(Rails.application.credentials).to receive(:dig).and_call_original
     allow(Rails.application.credentials).to receive(:dig).with(:frontend_url).and_return(frontend_url)
-    stub_request(:head, felicito_logo_url)
   end
 
   def attach_logo(organization)
@@ -53,12 +45,12 @@ RSpec.describe 'organization branding', type: :mailer do
       expect(body).not_to include(felicito_logo_url)
     end
 
-    it "renders the organization's accent color everywhere the Felicito accent used to be" do
+    it "renders the organization's accent color on links and buttons" do
       body = mail.body.decoded
 
       expect(body).to include('color: #ff0055;')
-      expect(body).to include('border: 2px solid #ff0055;')
-      expect(body).not_to include(MailerBrand::ACCENT_COLOR)
+      expect(body).to include('background-color: #ff0055;')
+      expect(body).not_to match(/a \{\s*color: #{MailerBrand::ACCENT_COLOR};/)
     end
 
     it "renders the organization's footer text" do
@@ -91,7 +83,7 @@ RSpec.describe 'organization branding', type: :mailer do
 
       expect(body).to include(felicito_logo_url)
       expect(body).to include('alt="Felicito Logo"')
-      expect(body).to include(MailerBrand::ACCENT_COLOR)
+      expect(body).to match(/a \{\s*color: #{MailerBrand::ACCENT_COLOR};/)
       expect(body).to include('BabyStep Technologies, Inc. All rights reserved.')
     end
 
@@ -135,7 +127,7 @@ RSpec.describe 'organization branding', type: :mailer do
       body = mail.body.decoded
 
       expect(body).to include('BabyStep Technologies, Inc. All rights reserved.')
-      expect(body).to include(MailerBrand::ACCENT_COLOR)
+      expect(body).to match(/a \{\s*color: #{MailerBrand::ACCENT_COLOR};/)
       expect(body).not_to include('Acme Corp')
       expect(mail.reply_to).to be_nil
     end

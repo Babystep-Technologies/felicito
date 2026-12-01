@@ -104,5 +104,4 @@ Rails.application.configure do
   config.x.cdn_enabled = true
   staging_cdn_host = "https://storage.googleapis.com/#{ENV.fetch('GCS_BUCKET', 'staging-cardjoy-uploads')}"
   config.x.cdn_host = staging_cdn_host
-  config.x.app_logo_for_email = "#{staging_cdn_host}/logo.gif"
 end

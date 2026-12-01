@@ -83,5 +83,4 @@ Rails.application.configure do
   config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
   config.x.cdn_enabled = false
   config.x.cdn_host = "http://localhost:3000"
-  config.x.app_logo_for_email = nil
 end

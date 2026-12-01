@@ -1,18 +1,8 @@
-<!DOCTYPE html>
-<html>
-  <body>
-    <h2>Hello <%= @user.name %>,</h2>
-
-    <p>Thanks for signing up for Felicito!</p>
-
-    <p>Your confirmation code is:</p>
-
-    <h1 style="font-size: 32px; letter-spacing: 4px;"><%= @user.confirmation_code %></h1>
-
-    <p>This code will expire in 15 minutes.</p>
-
-    <p>If you didn’t request this, you can safely ignore this email.</p>
-
-    <p>– The Felicito Team</p>
-  </body>
-</html>
+<%= email_hero :account %>
+<%= email_body do %>
+  <%= email_eyebrow "Account" %>
+  <%= email_heading "Here's your code" %>
+  <p>Hi <%= @user.name %>, thanks for signing up for Felicito! Enter this code to confirm your email.</p>
+  <%= email_code @user.confirmation_code %>
+  <%= email_fine_print "This code expires in 15 minutes. If you didn't ask for it, you can ignore this email." %>
+<% end %>

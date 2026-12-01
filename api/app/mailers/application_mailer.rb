@@ -8,6 +8,7 @@ class ApplicationMailer < ActionMailer::Base
   # see MailerBrand#reply_to for why.
   default from: "Felicito <team.cardjoy@gmail.com>"
   layout "mailer"
+  helper MailerHelper
 
   before_action :set_default_brand
 

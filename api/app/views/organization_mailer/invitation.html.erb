@@ -1,27 +1,19 @@
-<h2>You've been invited to <%= @organization.name %></h2>
-
-<p>
-  <strong><%= @inviter.name %></strong> invited you to join
-  <strong><%= @organization.name %></strong> on Felicito as
-  <%= @invitation.role == OrganizationMembership::ADMIN ? "an admin" : "a member" %>.
-</p>
-
-<% if @organization.description.present? %>
-  <p><%= @organization.description %></p>
+<%= email_hero :write %>
+<%= email_body do %>
+  <%= email_eyebrow "Team invite" %>
+  <%= email_heading "Join #{@organization.name} on Felicito" %>
+  <p>
+    <strong><%= @inviter.name %></strong> invited you to join <strong><%= @organization.name %></strong> as
+    <%= @invitation.role == OrganizationMembership::ADMIN ? "an admin" : "a member" %>.
+  </p>
+  <% if @organization.description.present? %>
+    <p><%= @organization.description %></p>
+  <% end %>
+  <p>Members share credits, cards and branding, so you can create and send together.</p>
+  <%= email_button "Join #{@organization.name}", @join_url %>
+  <%= email_fine_print do %>
+    This invitation expires on <strong><%= @invitation.expires_at.strftime("%B %-d, %Y") %></strong>.
+    You'll be asked to sign in or create a Felicito account with this email address first.
+    Didn't expect this? You can ignore this email. Nothing happens until you accept.
+  <% end %>
 <% end %>
-
-<p>Members share credits, cards, and branding, so you can create and send together.</p>
-
-<p>
-  <a class="primary-button" href="<%= @join_url %>">Join <%= @organization.name %></a>
-</p>
-
-<p style="font-size: 13px;">
-  This invitation expires on <strong><%= @invitation.expires_at.strftime("%B %-d, %Y") %></strong>.
-  You'll be asked to sign in or create a Felicito account with this email address first.
-</p>
-
-<hr>
-<p style="font-size: 12px; color: #999;">
-  Didn't expect this? You can ignore this email — nothing happens until you accept.
-</p>

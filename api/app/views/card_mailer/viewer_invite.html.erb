@@ -1,6 +1,10 @@
-<!-- viewer_invite.html.erb -->
-<p>You’ve received a card: <strong><%= @card.title %></strong></p>
-<p>Click here to view: <a href="<%= @shared_url %>">View Card</a></p>
-<% if @registry_url %>
-  <p>Want to get them a gift? See <a href="<%= @registry_url %>">their registry</a>.</p>
+<%= email_hero :for_you %>
+<%= email_body do %>
+  <%= email_eyebrow "A card for you" %>
+  <%= email_heading "A card is waiting for you" %>
+  <p><strong><%= @card.title %></strong> is ready to open. Take a look at what everyone wrote.</p>
+  <%= email_button "Open the card", @shared_url %>
+  <% if @registry_url %>
+    <p>Want to get them a gift? See <a href="<%= @registry_url %>">their registry</a>.</p>
+  <% end %>
 <% end %>

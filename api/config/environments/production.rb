@@ -107,6 +107,5 @@ Rails.application.configure do
   cdn_host = "https://storage.googleapis.com/#{ENV.fetch('GCS_BUCKET', 'production-cardjoy-uploads')}"
   config.x.cdn_enabled = true
   config.x.cdn_host = cdn_host
-  config.x.app_logo_for_email = "#{cdn_host}/logo.gif"
   config.x.preview_url = "https://preview.felicito.app"
 end

@@ -1,6 +1,10 @@
-<!-- one_on_one_delivery.html.erb -->
-<p>Someone sent you a card just for you: <strong><%= @card.title %></strong></p>
-<p>Click here to open it: <a href="<%= @shared_url %>">View Card</a></p>
-<% if @registry_url %>
-  <p>Want to get them a gift? See <a href="<%= @registry_url %>">their registry</a>.</p>
+<%= email_hero :for_you %>
+<%= email_body do %>
+  <%= email_eyebrow "A card for you" %>
+  <%= email_heading "Someone made you a card" %>
+  <p><strong><%= @card.title %></strong> was made just for you.</p>
+  <%= email_button "Open your card", @shared_url %>
+  <% if @registry_url %>
+    <p>Want to get them a gift? See <a href="<%= @registry_url %>">their registry</a>.</p>
+  <% end %>
 <% end %>
