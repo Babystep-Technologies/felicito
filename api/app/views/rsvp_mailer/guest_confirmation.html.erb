@@ -1,65 +1,37 @@
-<h2>Hey <%= @rsvp.guest_name %>!</h2>
-
+<% plus_one = @rsvp.plus_one && @rsvp.plus_one_name.present? ? @rsvp.plus_one_name : nil %>
 <% if @rsvp.status == "going" %>
-  <p>You're all set! We've received your RSVP for <strong><%= @invitation.title %></strong>.</p>
-
-  <div style="background-color: #f0fdf4; border: 2px solid #86efac; border-radius: 8px; padding: 16px; margin: 20px 0;">
-    <p style="margin: 0; font-weight: bold; color: #16a34a;">You're Going!</p>
-    <% if @rsvp.plus_one && @rsvp.plus_one_name.present? %>
-      <p style="margin: 8px 0 0 0; color: #166534;">Plus one: <%= @rsvp.plus_one_name %></p>
+  <%= email_hero :celebrate %>
+  <%= email_body do %>
+    <%= email_eyebrow "You're going" %>
+    <%= email_heading "You're going to #{@invitation.title}!" %>
+    <p>Hey <%= @rsvp.guest_name %>! You're all set, and we've let the host know you're coming.</p>
+    <%= render "rsvp_mailer/event_details", invitation: @invitation, extra: [["Plus one", plus_one]] %>
+    <% if @calendar_links %>
+      <%= render "rsvp_mailer/calendar_buttons", calendar_links: @calendar_links %>
     <% end %>
-  </div>
-
-  <h3>Event Details</h3>
-  <p>
-    <strong>Date:</strong> <%= @invitation.event_date.strftime("%A, %B %d, %Y") %><br/>
-    <strong>Time:</strong> <%= Time.parse(@invitation.event_time).strftime("%I:%M %p") %><br/>
-    <% if @invitation.location.present? %>
-      <strong>Location:</strong> <%= @invitation.location %>
-    <% end %>
-  </p>
-
-  <% if @calendar_links %>
-    <%= render "rsvp_mailer/calendar_buttons", calendar_links: @calendar_links %>
+    <%= render "rsvp_mailer/guest_message", rsvp: @rsvp %>
+    <%= email_button "View invitation", @invitation_url %>
+    <%= email_fine_print "Need to change your response? Visit the invitation page to update your RSVP." %>
   <% end %>
-
 <% elsif @rsvp.status == "maybe" %>
-  <p>We've received your RSVP for <strong><%= @invitation.title %></strong>.</p>
-
-  <div style="background-color: #fefce8; border: 2px solid #fde047; border-radius: 8px; padding: 16px; margin: 20px 0;">
-    <p style="margin: 0; font-weight: bold; color: #ca8a04;">Maybe</p>
-    <p style="margin: 8px 0 0 0; color: #854d0e;">You can update your RSVP anytime before the event.</p>
-  </div>
-
-  <h3>Event Details</h3>
-  <p>
-    <strong>Date:</strong> <%= @invitation.event_date.strftime("%A, %B %d, %Y") %><br/>
-    <strong>Time:</strong> <%= Time.parse(@invitation.event_time).strftime("%I:%M %p") %><br/>
-    <% if @invitation.location.present? %>
-      <strong>Location:</strong> <%= @invitation.location %>
-    <% end %>
-  </p>
-
+  <%= email_hero :gentle %>
+  <%= email_body do %>
+    <%= email_eyebrow "Maybe" %>
+    <%= email_heading "You're a maybe for #{@invitation.title}" %>
+    <p>Hey <%= @rsvp.guest_name %>! Thanks for letting the host know. You can update your RSVP anytime before the event.</p>
+    <%= render "rsvp_mailer/event_details", invitation: @invitation %>
+    <%= render "rsvp_mailer/guest_message", rsvp: @rsvp %>
+    <%= email_button "View invitation", @invitation_url %>
+    <%= email_fine_print "Need to change your response? Visit the invitation page to update your RSVP." %>
+  <% end %>
 <% else %>
-  <p>We've received your RSVP for <strong><%= @invitation.title %></strong>.</p>
-
-  <div style="background-color: #f3f4f6; border: 2px solid #d1d5db; border-radius: 8px; padding: 16px; margin: 20px 0;">
-    <p style="margin: 0; font-weight: bold; color: #4b5563;">Can't Make It</p>
-    <p style="margin: 8px 0 0 0; color: #6b7280;">We hope to see you at a future event!</p>
-  </div>
+  <%= email_hero :gentle %>
+  <%= email_body do %>
+    <%= email_eyebrow "Can't make it" %>
+    <%= email_heading "Sorry you'll miss it" %>
+    <p>Hey <%= @rsvp.guest_name %>! Thanks for letting the host know you can't make <strong><%= @invitation.title %></strong>. We hope to see you at the next one.</p>
+    <%= render "rsvp_mailer/guest_message", rsvp: @rsvp %>
+    <%= email_button "View invitation", @invitation_url %>
+    <%= email_fine_print "Plans changed? Visit the invitation page to update your RSVP." %>
+  <% end %>
 <% end %>
-
-<% if @rsvp.message.present? %>
-  <h3>Your Message</h3>
-  <p style="background-color: #f9fafb; padding: 12px; border-radius: 6px; font-style: italic;">
-    "<%= @rsvp.message %>"
-  </p>
-<% end %>
-
-<p>
-  <a href="<%= @invitation_url %>" class="primary-button">View Invitation</a>
-</p>
-
-<p style="font-size: 12px; color: #6b7280; margin-top: 24px;">
-  Need to change your response? Visit the invitation page to update your RSVP.
-</p>

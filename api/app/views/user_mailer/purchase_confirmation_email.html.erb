@@ -1,15 +1,8 @@
-<h2>Hi <%= @user.name %>,</h2>
-
-<p>Thanks for your purchase! 🎉</p>
-
-<p><strong><%= @amount %> credits</strong> have been added to your Felicito account. You can now create and send beautiful cards to your loved ones.</p>
-
-<p>
-  View your profile and credit balance here:<br>
-  <a href="<%= Rails.application.credentials.dig(:frontend_url) %>/profile">My Profile</a>
-</p>
-
-<p>Thank you for using Felicito</p>
-
-<hr>
-<p style="font-size: 12px; color: #999;">Team Felicito</p>
+<%= email_hero :celebrate %>
+<%= email_body do %>
+  <%= email_eyebrow "Thank you" %>
+  <%= email_heading "#{@amount} credits added" %>
+  <p>Hi <%= @user.name %>, thanks for your purchase! <strong><%= @amount %> credits</strong> are now in your Felicito account, ready for your next card.</p>
+  <%= email_button "See my credits", "#{AppConfig.frontend_url}/profile" %>
+  <%= email_fine_print "Thank you for using Felicito." %>
+<% end %>

@@ -4,10 +4,9 @@
 #
 # Wraps an optional Organization and answers every question the mailer layout
 # asks. Each reader falls back to Felicito's own value, so an unbranded
-# organization — and a personal send, which has no organization at all — renders
-# exactly what shipped before organizations existed. That property is pinned by
-# spec/mailers/mailer_layout_spec.rb against a recorded fixture; treat a diff
-# there as a change to every customer-facing email.
+# organization renders exactly like a personal send. The personal layout is
+# pinned by spec/mailers/mailer_layout_spec.rb against a recorded fixture; treat
+# a diff there as a change to every customer-facing email.
 #
 # Only structured fields live here, never raw customer HTML: these values are
 # interpolated into email CSS and headers, and the models that supply them
@@ -15,9 +14,10 @@
 class MailerBrand
   extend T::Sig
 
-  ACCENT_COLOR = "#433c69"
-  BODY_BACKGROUND = "#fefaf9"
-  TEXT_COLOR = "#573b6f"
+  # Ink and paper: the app's outline color and its warm cream background.
+  ACCENT_COLOR = "#1d1b2f"
+  BODY_BACKGROUND = "#fff8ec"
+  TEXT_COLOR = "#1d1b2f"
   LOGO_ALT = "Felicito Logo"
 
   sig { params(organization: T.nilable(Organization)).void }
@@ -25,8 +25,7 @@ class MailerBrand
     @organization = organization
   end
 
-  # Resolved lazily and memoized, because working it out can cost a network
-  # round trip — see #felicito_logo_url.
+  # Resolved lazily and memoized.
   sig { returns(T.nilable(String)) }
   def logo_url
     return @logo_url if defined?(@logo_url)
@@ -41,7 +40,21 @@ class MailerBrand
 
   sig { returns(String) }
   def accent_color
-    @organization&.accent_color.presence || ACCENT_COLOR
+    custom_accent_color || ACCENT_COLOR
+  end
+
+  # The organization's own accent, or nil. Buttons use it when set, and
+  # otherwise take the email's mood color (see MailerHelper).
+  sig { returns(T.nilable(String)) }
+  def custom_accent_color
+    @organization&.accent_color.presence
+  end
+
+  # Whether the top logo is an organization's, in which case the footer drops
+  # the Felicito wordmark and shows only the organization's footer text.
+  sig { returns(T::Boolean) }
+  def organization_logo?
+    !organization_logo_url.nil?
   end
 
   sig { returns(String) }
@@ -71,9 +84,8 @@ class MailerBrand
 
   private
 
-  # An attached blob is known to exist, so unlike the global logo this needs no
-  # availability check — and must not make one (#123: no HTTP request when
-  # rendering an organization logo).
+  # An attached blob is known to exist, so this needs no availability check —
+  # and must not make one (#123: no HTTP request when rendering a logo).
   sig { returns(T.nilable(String)) }
   def organization_logo_url
     return nil unless @organization&.logo&.attached?
@@ -81,26 +93,14 @@ class MailerBrand
     T.must(@organization).logo_url
   end
 
-  # Pre-existing behaviour, deliberately carried over unchanged: the global logo
-  # lives on a bucket this app doesn't own, so it is HEADed before being
-  # rendered rather than risking a broken image in every email. Reached only
-  # when there is no organization logo to use instead.
+  # The Felicito wordmark, served by the web app beside the email drawings
+  # (web/public/email). nil without a frontend URL (some test setups), which
+  # leaves the logo out rather than rendering a broken image.
   sig { returns(T.nilable(String)) }
   def felicito_logo_url
-    url = Rails.configuration.x.app_logo_for_email
-    return nil if url.blank?
+    base = AppConfig.frontend_url
+    return nil if base.blank?
 
-    logo_available?(url) ? url : nil
-  end
-
-  sig { params(url: String).returns(T::Boolean) }
-  def logo_available?(url)
-    uri = URI.parse(url)
-    response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https") do |http|
-      http.head(uri.path)
-    end
-    response.is_a?(Net::HTTPSuccess)
-  rescue
-    false
+    "#{base}/email/wordmark.png?v=#{MailerHelper::ASSET_VERSION}"
   end
 end

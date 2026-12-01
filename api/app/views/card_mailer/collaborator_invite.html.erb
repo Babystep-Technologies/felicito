@@ -1,3 +1,8 @@
-<!-- collaborator_invite.html.erb -->
-<p>You’ve been invited to write a message for <strong><%= @card.title %></strong>!</p>
-<p>Click here to contribute: <a href="<%= @shared_url %>">View Card</a></p>
+<%= email_hero :write %>
+<%= email_body do %>
+  <%= email_eyebrow "Group card" %>
+  <%= email_heading "You're invited to sign #{@card.title}" %>
+  <p>Add a few words, a photo or a GIF. It only takes a minute, and every message ends up together in one card.</p>
+  <%= email_button "Write your message", @shared_url %>
+  <%= email_fine_print "You're getting this because someone added your email to a Felicito card." %>
+<% end %>

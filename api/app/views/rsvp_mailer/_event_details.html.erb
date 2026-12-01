@@ -1,0 +1,6 @@
+<%# The event at a glance, shared by every RSVP email. Extra rows (a guest's RSVP, the timezone) come in through `extra`. %>
+<%= email_details([
+      ["Date", invitation.event_date.strftime("%A, %B %d, %Y")],
+      ["Time", Time.parse(invitation.event_time).strftime("%I:%M %p")],
+      ["Location", invitation.location.present? ? link_to(invitation.location, "https://www.google.com/maps/search/?api=1&query=#{ERB::Util.url_encode(invitation.location)}") : nil]
+    ] + local_assigns.fetch(:extra, [])) %>

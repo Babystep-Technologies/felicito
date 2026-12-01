@@ -1,14 +1,9 @@
-<h2>An update on your support request</h2>
-
-<p><strong><%= @ticket.subject %></strong></p>
-
-<p><%= simple_format(@message.body) %></p>
-
-<p>
-  <a class="primary-button" href="<%= @thread_url %>">View the full conversation</a>
-</p>
-
-<hr>
-<p style="font-size: 12px; color: #999;">
-  Ticket #<%= @ticket.external_id %>
-</p>
+<%= email_hero :account %>
+<%= email_body do %>
+  <%= email_eyebrow "Support" %>
+  <%= email_heading "We replied to your request" %>
+  <p><strong><%= @ticket.subject %></strong></p>
+  <%= email_note @message.body, by: "Felicito support" %>
+  <%= email_button "View the full conversation", @thread_url %>
+  <%= email_fine_print "Ticket ##{@ticket.external_id}. You can also reply to this email." %>
+<% end %>
