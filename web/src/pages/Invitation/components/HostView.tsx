@@ -1,7 +1,7 @@
 /**
- * What the host sees first when they open their own invitation (#321): who is coming, a way to
- * remind them, the guest list, and Edit. The guest-facing page is one click away ("View as guest").
- * The guest list is only returned to the host by the API, so this is also the only place it loads.
+ * What the host sees first when they open their own invitation (#321): who is coming at a glance,
+ * a way to remind them, and Edit. The full guest list has its own page (/invitation/:id/guests),
+ * and the guest-facing page is one click away ("View as guest").
  */
 import React from 'react';
 import { gql, useQuery } from '@apollo/client';
@@ -11,9 +11,10 @@ import { mapsSearchUrl } from '@/types/invitationPlace';
 import { ArrowLeft, Calendar, Copy, Eye, MapPin, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import RSVPManagement from './RSVPManagement';
+import GuestListSummary from './GuestListSummary';
 import RemindGuests from './RemindGuests';
 import InvitationRegistryLink from './InvitationRegistryLink';
+import { EMPTY_RSVP_COUNTS } from '../guestListData';
 
 const GET_HOST_VIEW = gql`
   query GetInvitationHostView($externalId: String!) {
@@ -21,17 +22,6 @@ const GET_HOST_VIEW = gql`
       id
       externalId
       nextReminderAt
-      rsvps {
-        id
-        guestName
-        guestEmail
-        status
-        plusOne
-        additionalGuestsCount
-        plusOneName
-        message
-        createdAt
-      }
       rsvpCounts {
         going
         maybe
@@ -69,13 +59,7 @@ const HostView: React.FC<Props> = ({
     fetchPolicy: 'cache-and-network',
   });
   const host = data?.invitation;
-  const counts = host?.rsvpCounts ?? {
-    going: 0,
-    maybe: 0,
-    notGoing: 0,
-    total: 0,
-    totalAttendees: 0,
-  };
+  const counts = host?.rsvpCounts ?? EMPTY_RSVP_COUNTS;
 
   const when = new Date(`${eventDate}T${eventTime}`).toLocaleString([], {
     dateStyle: 'full',
@@ -150,7 +134,7 @@ const HostView: React.FC<Props> = ({
         {host && (
           <>
             <div className="mt-8">
-              <RSVPManagement rsvps={host.rsvps} rsvpCounts={counts} invitationTitle={title} />
+              <GuestListSummary externalId={externalId} counts={counts} />
             </div>
 
             <RemindGuests
