@@ -30,7 +30,7 @@ class RsvpMailer < ApplicationMailer
     set_organization_brand(@invitation.owning_organization)
     @is_update = is_update
     @host = @invitation.user
-    @invitation_url = "#{Rails.application.credentials.dig(:frontend_url)}/invitation/#{@invitation.external_id}/edit"
+    @invitation_url = "#{Rails.application.credentials.dig(:frontend_url)}/invitation/#{@invitation.external_id}/guests"
 
     status_text = case @rsvp.status
     when "going" then "is going"

@@ -24,6 +24,7 @@ import InvitationNew from '@/pages/Invitation/New';
 import InvitationWishListRedirect from '@/pages/Invitation/WishListRedirect';
 import InvitationView from '@/pages/Invitation/View';
 import InvitationEdit from '@/pages/Invitation/Edit';
+import InvitationGuestList from '@/pages/Invitation/Guests';
 import Maintenance from '@/pages/Maintenance';
 import Careers from '@/pages/Careers';
 import ForBusiness from '@/pages/ForBusiness';
@@ -235,6 +236,7 @@ const App: React.FC = () => {
           <Route path="/invitation/new" element={<InvitationNew />} />
           <Route path="/invitation/:id" element={<InvitationView />} />
           <Route path="/invitation/:id/edit" element={<InvitationEdit />} />
+          <Route path="/invitation/:id/guests" element={<InvitationGuestList />} />
           <Route path="/invitation/:id/wishlist" element={<InvitationWishListRedirect />} />
 
           {/* The per-occasion landing pages and the /occasions directory were group-card-only

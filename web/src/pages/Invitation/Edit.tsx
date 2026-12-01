@@ -33,7 +33,7 @@ import { APP_TOKEN_KEY } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { detectTimezone } from '@/lib/timezone';
 import CoverImageDialog from '../Card/components/CoverImageDialog';
-import RSVPManagement from './components/RSVPManagement';
+import GuestListSummary from './components/GuestListSummary';
 import RemindGuests from './components/RemindGuests';
 import InvitationRegistryLink from './components/InvitationRegistryLink';
 import { productById } from '@/config/products';
@@ -59,17 +59,6 @@ const GET_INVITATION = gql`
       maxAdditionalGuests
       attire
       customInstructions
-      rsvps {
-        id
-        guestName
-        guestEmail
-        status
-        plusOne
-        additionalGuestsCount
-        plusOneName
-        message
-        createdAt
-      }
       rsvpCounts {
         going
         maybe
@@ -720,23 +709,8 @@ const InvitationEdit: React.FC = () => {
         />
       )}
 
-      {/* RSVP Management Section */}
-      {data?.invitation?.rsvps && (
-        <div>
-          <RSVPManagement
-            rsvps={data.invitation.rsvps}
-            rsvpCounts={
-              data.invitation.rsvpCounts || {
-                going: 0,
-                maybe: 0,
-                notGoing: 0,
-                total: 0,
-                totalAttendees: 0,
-              }
-            }
-            invitationTitle={title}
-          />
-        </div>
+      {id && data?.invitation?.rsvpCounts && (
+        <GuestListSummary externalId={id} counts={data.invitation.rsvpCounts} />
       )}
 
       {id && data?.invitation?.rsvpCounts && data.invitation.eventDate && (
