@@ -95,6 +95,11 @@ const Footer: React.FC = () => {
                   User Policy
                 </Link>
               </li>
+              <li>
+                <a href="mailto:marshall@babystep.io?subject=Report%20abuse" className={linkClass}>
+                  Report abuse
+                </a>
+              </li>
             </ul>
           </div>
         </div>
