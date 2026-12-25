@@ -18,6 +18,7 @@ import {
   type Poll,
   type TimeResponse,
 } from '../pollData';
+import KnownDetails, { type Known } from './KnownDetails';
 
 const NEXT: Record<string, TimeResponse | undefined> = { '': 'YES', YES: 'IF_NEED_BE' };
 const LABEL: Record<string, string> = { '': '—', YES: 'Yes', IF_NEED_BE: 'If need be' };
@@ -28,9 +29,17 @@ interface Props {
   description?: string | null;
   coverImageUrl?: string | null;
   hostBar?: React.ReactNode;
+  known: Known;
 }
 
-const PollVote: React.FC<Props> = ({ externalId, title, description, coverImageUrl, hostBar }) => {
+const PollVote: React.FC<Props> = ({
+  externalId,
+  title,
+  description,
+  coverImageUrl,
+  hostBar,
+  known,
+}) => {
   const { user } = useAuth();
   const [token, setToken] = useState(() => localStorage.getItem(voterTokenKey(externalId)));
   const { data, loading, refetch } = useQuery(GET_INVITATION_POLL, {
@@ -138,6 +147,8 @@ const PollVote: React.FC<Props> = ({ externalId, title, description, coverImageU
           <p className="text-sm text-muted-foreground">Results are hidden until voting closes.</p>
         )}
       </header>
+
+      <KnownDetails {...known} />
 
       {needsLogin && poll.open && (
         <div className="space-y-2 rounded-xl border-2 border-ink bg-brand-yellow-soft p-4 text-[#1d1b2f]">

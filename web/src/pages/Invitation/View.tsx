@@ -19,6 +19,7 @@ import HostView from './components/HostView';
 import PollHost from './components/PollHost';
 import PollSummary from './components/PollSummary';
 import PollVote from './components/PollVote';
+import ConfirmedDialog from './components/ConfirmedDialog';
 import { GET_INVITATION_POLL, voterTokenKey, type Poll } from './pollData';
 import LocationDetails from './components/LocationDetails';
 import { INVITATION_PLACE_FIELDS } from '@/types/invitationPlace';
@@ -142,6 +143,8 @@ const InvitationView: React.FC = () => {
   const [isUpdatingRsvp, setIsUpdatingRsvp] = useState(false);
   // The host lands on their own management view; this flips them to what a guest sees.
   const [viewAsGuest, setViewAsGuest] = useState(false);
+  // Set when the host has just turned a poll into an invitation, to say so.
+  const [justConfirmed, setJustConfirmed] = useState(false);
 
   const { data, loading, error, refetch } = useQuery(GET_INVITATION, {
     variables: { externalId: id },
@@ -240,14 +243,17 @@ const InvitationView: React.FC = () => {
         externalId={invitation.externalId}
         title={invitation.title}
         onViewAsGuest={() => setViewAsGuest(true)}
-        onConfirmed={() => {
+        known={invitation}
+        onConfirmed={async () => {
           setViewAsGuest(false);
-          refetch();
+          await refetch();
+          setJustConfirmed(true);
         }}
       />
     ) : (
       <PollVote
         externalId={invitation.externalId}
+        known={invitation}
         title={invitation.title}
         description={invitation.description}
         coverImageUrl={invitation.coverImageUrl}
@@ -264,14 +270,21 @@ const InvitationView: React.FC = () => {
 
   if (isCreator && !viewAsGuest) {
     return (
-      <HostView
-        externalId={invitation.externalId}
-        title={invitation.title}
-        eventDate={invitation.eventDate}
-        eventTime={invitation.eventTime}
-        location={invitation.location}
-        onViewAsGuest={() => setViewAsGuest(true)}
-      />
+      <>
+        <HostView
+          externalId={invitation.externalId}
+          title={invitation.title}
+          eventDate={invitation.eventDate}
+          eventTime={invitation.eventTime}
+          location={invitation.location}
+          onViewAsGuest={() => setViewAsGuest(true)}
+        />
+        <ConfirmedDialog
+          open={justConfirmed}
+          externalId={invitation.externalId}
+          onClose={() => setJustConfirmed(false)}
+        />
+      </>
     );
   }
 

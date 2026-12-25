@@ -211,6 +211,20 @@ RSpec.describe "invitation polls", type: :request do
     end
   end
 
+  it "keeps the details the host already knew when a place-only poll is confirmed" do
+    date = Date.current + 20
+    data = create_poll(placeOptions: places, eventDate: date.iso8601, eventTime: "18:00")
+    invitation = Invitation.find_by!(external_id: data.dig("invitation", "externalId"))
+    query = <<~GRAPHQL
+      mutation ConfirmPoll($input: ConfirmPollInput!) { confirmPoll(input: $input) { errors } }
+    GRAPHQL
+    input = { externalId: invitation.external_id, placeOptionId: invitation.poll_place_options.first.id.to_s }
+
+    exec("ConfirmPoll", query, { input: }, user: host)
+
+    expect(invitation.reload).to have_attributes(state: "confirmed", event_date: date, event_time: "18:00", location: "Park")
+  end
+
   it "takes no RSVPs while polling" do
     invitation = poll_invitation
     query = <<~GRAPHQL

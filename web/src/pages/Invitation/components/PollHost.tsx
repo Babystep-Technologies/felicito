@@ -15,6 +15,7 @@ import {
   plural,
   type Poll,
 } from '../pollData';
+import KnownDetails, { type Known } from './KnownDetails';
 
 const Choice: React.FC<{
   selected: boolean;
@@ -47,9 +48,10 @@ interface Props {
   title: string;
   onViewAsGuest: () => void;
   onConfirmed: () => void;
+  known: Known;
 }
 
-const PollHost: React.FC<Props> = ({ externalId, title, onViewAsGuest, onConfirmed }) => {
+const PollHost: React.FC<Props> = ({ externalId, title, onViewAsGuest, onConfirmed, known }) => {
   const { data, loading, refetch } = useQuery(GET_INVITATION_POLL, {
     variables: { externalId },
     fetchPolicy: 'network-only',
@@ -124,6 +126,8 @@ const PollHost: React.FC<Props> = ({ externalId, title, onViewAsGuest, onConfirm
             : ' · voting is closed'}
         </p>
       </header>
+
+      <KnownDetails {...known} />
 
       <div className="flex flex-wrap gap-2">
         <Button onClick={copyLink}>
