@@ -6,6 +6,7 @@ module Types
   # InvitationPlace before it is stored. No image_url: the server fetches that.
   class InvitationPlaceInputType < Types::BaseInputObject
     argument :name, String, required: false
+    argument :address, String, required: false
     argument :category, String, required: false
     argument :lat, Float, required: true
     argument :lon, Float, required: true

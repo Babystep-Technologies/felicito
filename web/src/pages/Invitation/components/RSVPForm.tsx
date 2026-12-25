@@ -33,6 +33,7 @@ interface RSVPFormProps {
   existingRsvp?: ExistingRsvp | null;
   defaultName?: string;
   defaultEmail?: string;
+  defaultStatus?: RSVPStatus;
 }
 
 const RSVPForm: React.FC<RSVPFormProps> = ({
@@ -41,9 +42,10 @@ const RSVPForm: React.FC<RSVPFormProps> = ({
   existingRsvp,
   defaultName = '',
   defaultEmail = '',
+  defaultStatus,
 }) => {
   const [selectedStatus, setSelectedStatus] = useState<RSVPStatus | null>(
-    existingRsvp ? (existingRsvp.status as RSVPStatus) : null
+    existingRsvp ? (existingRsvp.status as RSVPStatus) : (defaultStatus ?? null)
   );
   const [guestName, setGuestName] = useState(existingRsvp?.guestName || defaultName);
   const [guestEmail, setGuestEmail] = useState(existingRsvp?.guestEmail || defaultEmail);

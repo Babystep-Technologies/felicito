@@ -98,6 +98,7 @@ const GET_USER_INVITATIONS = gql`
       eventTime
       eventTimezone
       coverImageUrl
+      state
     }
   }
 `;

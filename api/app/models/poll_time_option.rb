@@ -7,4 +7,9 @@ class PollTimeOption < ApplicationRecord
   has_many :poll_time_votes, dependent: :delete_all
 
   validates :starts_at, presence: true, uniqueness: { scope: :invitation_id }
+
+  def yes_count = poll_time_votes.count { |vote| vote.response == "yes" }
+  def if_need_be_count = poll_time_votes.count { |vote| vote.response == "if_need_be" }
+  # Yes counts 1, "if need be" counts half.
+  def score = yes_count + (if_need_be_count * 0.5)
 end

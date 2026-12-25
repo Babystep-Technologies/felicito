@@ -26,6 +26,7 @@ interface InvitationType {
   eventTime: string | null;
   eventTimezone?: string;
   coverImageUrl?: string;
+  state?: string;
 }
 
 // Custom hook to handle image loading state
@@ -159,6 +160,11 @@ const InvitationWithImageLoader: React.FC<{
         onClick={() => navigate(`/invitation/${invitation.externalId}`)}
       >
         <div className="bg-card text-foreground text-center px-4 py-3 rounded-xl border-2 border-ink shadow-pop-sm mx-auto w-[85%] max-w-[90%] overflow-hidden">
+          {invitation.state === 'polling' && (
+            <span className="rounded-full border-2 border-ink bg-brand-yellow px-2 text-xs font-bold text-[#1d1b2f]">
+              Polling
+            </span>
+          )}
           <h2 className="font-bold text-lg truncate">{invitation.title}</h2>
           <div className="flex items-center justify-center gap-2 mt-2 text-sm text-muted-foreground">
             <Calendar className="w-3 h-3" />

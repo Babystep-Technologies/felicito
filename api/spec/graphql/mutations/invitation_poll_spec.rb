@@ -142,6 +142,75 @@ RSpec.describe "invitation polls", type: :request do
     end
   end
 
+  describe "results and confirmation" do
+    let!(:invitation) { poll_invitation }
+    let(:slots) { invitation.poll_time_options.to_a }
+    let(:venues) { invitation.poll_place_options.to_a }
+
+    def confirm(user:, **input)
+      query = <<~GRAPHQL
+        mutation ConfirmPoll($input: ConfirmPollInput!) {
+          confirmPoll(input: $input) { invitation { state location } errors }
+        }
+      GRAPHQL
+      variables = { input: { externalId: invitation.external_id, **input } }
+      exec("ConfirmPoll", query, variables, user:).dig("data", "confirmPoll")
+    end
+
+    def answer(option, response) = { optionId: option.id.to_s, response: }
+
+    it "scores times, breaking ties on Yes votes, and places by Borda count" do
+      vote(invitation, name: "A", timeAnswers: [ answer(slots[0], "IF_NEED_BE"), answer(slots[1], "YES") ],
+                       placeRanking: [ venues[1].id.to_s ])
+      vote(invitation, name: "B", timeAnswers: [ answer(slots[0], "IF_NEED_BE") ], placeRanking: [ venues[1].id.to_s ])
+      invitation.reload
+
+      expect(invitation.poll_time_options.map(&:score)).to eq([ 1.0, 1.0 ])
+      expect(invitation.leading_time_option).to eq(slots[1])
+      # The host ranked Park first, so it has one point against Bar's two.
+      expect(invitation.poll_place_options.map { |o| o.points(2) }).to eq([ 1, 2 ])
+      expect(invitation.leading_place_option).to eq(venues[1])
+    end
+
+    it "turns the poll into an invitation and emails voters who left an address" do
+      vote(invitation, name: "Sam", email: "sam@example.com", timeAnswers: yes_to(invitation))
+      vote(invitation, name: "Lee")
+
+      expect do
+        @data = confirm(user: host, timeOptionId: slots[0].id.to_s, placeOptionId: venues[0].id.to_s)
+      end.to have_enqueued_mail(RsvpMailer, :poll_confirmed).once
+
+      expect(@data).to eq("errors" => [], "invitation" => { "state" => "confirmed", "location" => "Park" })
+      expect(invitation.reload.event_date).to eq(slots[0].starts_at.to_date)
+      expect(confirm(user: host, timeOptionId: slots[0].id.to_s)["errors"]).to eq([ "This poll is already confirmed" ])
+    end
+
+    it "does not repeat the venue name when the address starts with it" do
+      venues[0].update!(place: { name: "Park", address: "Park, 1 Main St", lat: 1.0, lon: 2.0 })
+
+      data = confirm(user: host, timeOptionId: slots[0].id.to_s, placeOptionId: venues[0].id.to_s)
+
+      expect(data.dig("invitation", "location")).to eq("Park, 1 Main St")
+    end
+
+    it "needs both a time and a place" do
+      expect(confirm(user: host, timeOptionId: slots[0].id.to_s)["errors"]).to eq([ "Choose a place" ])
+      expect(invitation.reload.event_date).to be_nil
+    end
+
+    it "is for the host only" do
+      expect(confirm(user: guest_user)["errors"]).to eq([ "Invitation not found" ])
+    end
+
+    it "renders the confirmation email" do
+      invitation.update!(state: "confirmed", event_date: Date.current + 5, event_time: "18:00", location: "Park")
+      mail = RsvpMailer.poll_confirmed(invitation, "Sam", "sam@example.com")
+
+      expect(mail.subject).to start_with("It's on: ")
+      expect(mail.body.encoded).to include("is confirmed")
+    end
+  end
+
   it "takes no RSVPs while polling" do
     invitation = poll_invitation
     query = <<~GRAPHQL

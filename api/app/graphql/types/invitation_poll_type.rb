@@ -23,12 +23,15 @@ module Types
 
     def time_options
       reveal_results
-      object.poll_time_options.includes(:proposed_by, poll_time_votes: :poll_voter)
+      context.scoped_set!(:poll_leading_time_id, object.leading_time_option&.id)
+      object.poll_time_options.includes(:invitation, :proposed_by, poll_time_votes: :poll_voter)
     end
 
     def place_options
       reveal_results
-      object.poll_place_options.includes(:proposed_by, poll_place_votes: :poll_voter)
+      context.scoped_set!(:poll_leading_place_id, object.leading_place_option&.id)
+      context.scoped_set!(:poll_place_option_count, object.poll_place_options.size)
+      object.poll_place_options.includes(:invitation, :proposed_by, poll_place_votes: :poll_voter)
     end
 
     def my_ballot(voter_token: nil)

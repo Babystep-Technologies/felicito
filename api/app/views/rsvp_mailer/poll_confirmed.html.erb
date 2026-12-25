@@ -1,0 +1,9 @@
+<%= email_hero :celebrate %>
+<%= email_body do %>
+  <%= email_eyebrow "It's on" %>
+  <%= email_heading "#{@invitation.title} is confirmed" %>
+  <p>Hey <%= @voter_name %>! The votes are in. Here's the plan.</p>
+  <%= render "rsvp_mailer/event_details", invitation: @invitation, extra: [["Timezone", @invitation.event_timezone]] %>
+  <%= render "rsvp_mailer/calendar_buttons", calendar_links: @calendar_links %>
+  <%= email_button "RSVP", @invitation_url %>
+<% end %>

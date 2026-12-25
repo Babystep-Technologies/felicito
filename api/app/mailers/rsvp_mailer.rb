@@ -57,6 +57,22 @@ class RsvpMailer < ApplicationMailer
     )
   end
 
+  # Sent once to each voter who left an email, when the host confirms a poll (#348).
+  def poll_confirmed(invitation, voter_name, voter_email)
+    @invitation = invitation
+    @voter_name = voter_name
+    set_organization_brand(@invitation.owning_organization)
+    @invitation_url = "#{Rails.application.credentials.dig(:frontend_url)}/invitation/#{@invitation.external_id}"
+    @calendar_links = generate_calendar_links(@invitation)
+    date = @invitation.event_date.strftime("%a, %B %-d")
+
+    mail(
+      to: voter_email,
+      subject: "It's on: #{[ date, @invitation.location.presence ].compact.join(' · ')}",
+      **brand_reply_to
+    )
+  end
+
   # A host-triggered reminder to a guest who RSVPed going or maybe (#319). Going guests get the
   # calendar buttons again, since the confirmation they were sent may be buried.
   def event_reminder(rsvp, note = nil)

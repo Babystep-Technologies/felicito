@@ -29,6 +29,23 @@ class Invitation < ApplicationRecord
   # True while guests are still choosing the time, so there is no date to require or show.
   def awaiting_time? = polling? && time_poll
 
+  # The option the host is offered first. Ties go to more Yes votes, then the earlier option.
+  def leading_time_option
+    poll_time_options.max_by { |option| [ option.score, option.yes_count, -option.starts_at.to_i ] }
+  end
+
+  # Ties go to more first choices, then the earlier option.
+  def leading_place_option
+    count = poll_place_options.size
+    poll_place_options.max_by { |option| [ option.points(count), option.first_choice_count, -option.id.to_i ] }
+  end
+
+  # A poll's start time as the date and HH:MM in the event's own timezone.
+  def local_date_and_time(starts_at)
+    local = starts_at.in_time_zone(ActiveSupport::TimeZone[event_timezone.to_s] || "UTC")
+    [ local.to_date, local.strftime("%H:%M") ]
+  end
+
   def voting_open?
     deadline = voting_deadline
     polling? && closed_at.nil? && (deadline.nil? || deadline.future?)

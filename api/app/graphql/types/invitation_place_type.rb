@@ -6,6 +6,7 @@ module Types
   # guest-facing place card with a map, links, and a venue image.
   class InvitationPlaceType < Types::BaseObject
     field :name, String, null: true
+    field :address, String, null: true
     field :category, String, null: true, description: "OpenStreetMap type, e.g. restaurant, park."
     field :lat, Float, null: false
     field :lon, Float, null: false
@@ -18,6 +19,7 @@ module Types
     field :image_url, String, null: true, description: "Fetched from the venue's website; never client-supplied."
 
     def name = object["name"]
+    def address = object["address"]
     def category = object["category"]
     def lat = object["lat"]
     def lon = object["lon"]
