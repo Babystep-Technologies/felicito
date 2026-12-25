@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { gql, useQuery, useMutation } from '@apollo/client';
 import { CardKind, CardType } from '@/types/app';
 import { Button } from '@/components/ui/button';
@@ -185,6 +185,13 @@ const Dashboard: React.FC = () => {
   // to, and works with back/forward.
   const [searchParams] = useSearchParams();
   const viewParam = searchParams.get('view');
+  const location = useLocation();
+  const navigate = useNavigate();
+  // Set by the 1-on-1 create page when it redirects here after scheduling a send.
+  const scheduledNotice = (location.state as { scheduledNotice?: string } | null)?.scheduledNotice;
+  // Replacing the history entry drops the state, so a reload doesn't show the message again.
+  const dismissScheduledNotice = () =>
+    navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
   const [openDeleteConfirm, setOpenDeleteConfirm] = useState(false);
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
@@ -405,6 +412,22 @@ const Dashboard: React.FC = () => {
   return (
     <div className="flex flex-col flex-grow min-h-[calc(100vh-4rem)]">
       <Toaster />
+
+      {/* Confirmation for a send scheduled on the 1-on-1 create page. */}
+      <Dialog open={!!scheduledNotice} onOpenChange={open => !open && dismissScheduledNotice()}>
+        <DialogContent className="p-6 w-96">
+          <DialogHeader>
+            <DialogTitle>Your card is scheduled</DialogTitle>
+          </DialogHeader>
+          <p className="break-words">{scheduledNotice}</p>
+          <p className="text-sm text-muted-foreground">
+            To change or cancel it, open the menu on the card.
+          </p>
+          <div className="flex justify-end mt-4">
+            <Button onClick={dismissScheduledNotice}>Got it</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {totalCount === 0 ? (
         <div className="relative flex flex-grow flex-col items-center overflow-hidden px-4 pt-12 pb-40 text-center sm:pt-16">

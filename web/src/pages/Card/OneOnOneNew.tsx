@@ -178,7 +178,6 @@ const CardOneOnOneNew: React.FC = () => {
   const [recipientEmail, setRecipientEmail] = useState('');
   const [delivering, setDelivering] = useState(false);
   const [delivered, setDelivered] = useState(false);
-  const [scheduled, setScheduled] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
 
   const [deliveryMode, setDeliveryMode] = useState<'now' | 'schedule'>(
@@ -409,13 +408,17 @@ const CardOneOnOneNew: React.FC = () => {
       if (data.deliverCard.errors.length === 0) {
         markThanked();
         if (deliverAtIso) {
-          setScheduled(true);
-          toast.success(
-            `Scheduled for ${recipientEmail} on ${formatInTimezone(deliverAtIso, scheduleTimezone)}`
-          );
           captureInfo('One-on-One Card Scheduled', {
             cardId: createdCard.externalId,
             deliverAt: deliverAtIso,
+          });
+          // Leave the create form so it's clear the card is done; the dashboard
+          // shows the confirmation.
+          navigate(`/dashboard?view=${productById.one_on_one.dashboardView}`, {
+            replace: true,
+            state: {
+              scheduledNotice: `It will be emailed to ${recipientEmail} on ${formatInTimezone(deliverAtIso, scheduleTimezone)}.`,
+            },
           });
         } else {
           setDelivered(true);
@@ -620,7 +623,6 @@ const CardOneOnOneNew: React.FC = () => {
                 value={recipientEmail}
                 onChange={e => {
                   setDelivered(false);
-                  setScheduled(false);
                   setRecipientEmail(e.target.value);
                 }}
               />
@@ -636,7 +638,6 @@ const CardOneOnOneNew: React.FC = () => {
               onChange={mode => {
                 setDeliveryMode(mode);
                 setDelivered(false);
-                setScheduled(false);
               }}
             />
 
@@ -646,18 +647,9 @@ const CardOneOnOneNew: React.FC = () => {
                   date={scheduleDate}
                   time={scheduleTime}
                   timezone={scheduleTimezone}
-                  onDateChange={date => {
-                    setScheduled(false);
-                    setScheduleDate(date);
-                  }}
-                  onTimeChange={time => {
-                    setScheduled(false);
-                    setScheduleTime(time);
-                  }}
-                  onTimezoneChange={tz => {
-                    setScheduled(false);
-                    setScheduleTimezone(tz);
-                  }}
+                  onDateChange={setScheduleDate}
+                  onTimeChange={setScheduleTime}
+                  onTimezoneChange={setScheduleTimezone}
                 />
                 {deliverAtIso && scheduleReady && (
                   <p className={`text-sm ${scheduleInPast ? 'text-destructive' : ''}`}>
@@ -680,22 +672,20 @@ const CardOneOnOneNew: React.FC = () => {
               </Button>
               <Button
                 onClick={handleDeliver}
-                disabled={!canDeliver || delivering || delivered || scheduled}
+                disabled={!canDeliver || delivering || delivered}
                 tone={productById.one_on_one.tone}
                 size="lg"
               >
-                {delivered || scheduled ? <Check /> : isScheduling ? <Send /> : <Mail />}
+                {delivered ? <Check /> : isScheduling ? <Send /> : <Mail />}
                 {delivering
                   ? isScheduling
                     ? 'Scheduling…'
                     : 'Sending…'
-                  : scheduled
-                    ? 'Scheduled'
-                    : delivered
-                      ? 'Sent'
-                      : isScheduling
-                        ? 'Schedule send'
-                        : 'Send'}
+                  : delivered
+                    ? 'Sent'
+                    : isScheduling
+                      ? 'Schedule send'
+                      : 'Send'}
               </Button>
             </FormActions>
           </>
