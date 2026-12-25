@@ -24,6 +24,7 @@ module Mutations
       invitation = ::Invitation.find_by(external_id: external_id)
       return failure("Invitation not found") unless invitation&.editable_by?(user)
       return failure("This invitation is locked") if invitation.locked
+      return failure("Confirm the details before sending a reminder") if invitation.polling?
       return failure("The event has already happened") if invitation.past?
 
       statuses = ::Invitation::REMINDER_AUDIENCES[audience]

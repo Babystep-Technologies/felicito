@@ -36,6 +36,10 @@ module Mutations
         return { rsvp: nil, errors: [ "This invitation is no longer accepting RSVPs" ], calendar_links: nil }
       end
 
+      if invitation.polling?
+        return { rsvp: nil, errors: [ "RSVPs open once the host confirms the details" ], calendar_links: nil }
+      end
+
       # Check for RSVP deadline
       if invitation.rsvp_deadline.present? && invitation.rsvp_deadline < Date.today
         return { rsvp: nil, errors: [ "RSVP deadline has passed" ], calendar_links: nil }

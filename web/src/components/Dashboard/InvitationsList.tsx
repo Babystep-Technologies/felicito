@@ -21,8 +21,9 @@ interface InvitationType {
   title: string;
   description?: string;
   location?: string;
-  eventDate: string;
-  eventTime: string;
+  // Null while guests are still voting on the time.
+  eventDate: string | null;
+  eventTime: string | null;
   eventTimezone?: string;
   coverImageUrl?: string;
 }
@@ -89,6 +90,7 @@ const InvitationWithImageLoader: React.FC<{
   const { loading, error, retry } = useImageLoader(invitation.coverImageUrl || null);
 
   const formatEventDate = () => {
+    if (!invitation.eventDate) return 'Voting on a time';
     try {
       const date = parse(invitation.eventDate, 'yyyy-MM-dd', new Date());
       return format(date, 'MMM d, yyyy');
@@ -98,6 +100,7 @@ const InvitationWithImageLoader: React.FC<{
   };
 
   const formatEventTime = () => {
+    if (!invitation.eventTime) return null;
     const [hours, minutes] = invitation.eventTime.split(':');
     const hour = parseInt(hours);
     const period = hour >= 12 ? 'pm' : 'am';
@@ -160,8 +163,12 @@ const InvitationWithImageLoader: React.FC<{
           <div className="flex items-center justify-center gap-2 mt-2 text-sm text-muted-foreground">
             <Calendar className="w-3 h-3" />
             <span className="truncate">{formatEventDate()}</span>
-            <span>•</span>
-            <span>{formatEventTime()}</span>
+            {invitation.eventTime && (
+              <>
+                <span>•</span>
+                <span>{formatEventTime()}</span>
+              </>
+            )}
           </div>
           {invitation.location && (
             <div className="flex items-center justify-center gap-1 mt-1 text-xs text-muted-foreground">

@@ -39,6 +39,7 @@ module Types
     field :create_invitation, mutation: Mutations::CreateInvitation
     field :create_invitation_draft, mutation: Mutations::CreateInvitationDraft
     field :update_invitation, mutation: Mutations::UpdateInvitation
+    field :cast_poll_ballot, mutation: Mutations::CastPollBallot
     field :delete_invitation, mutation: Mutations::DeleteInvitation
     field :approve_invitation_draft, mutation: Mutations::ApproveInvitationDraft
     field :upsert_wish_list, mutation: Mutations::UpsertWishList

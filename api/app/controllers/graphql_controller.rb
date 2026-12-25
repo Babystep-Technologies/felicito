@@ -18,7 +18,7 @@ class GraphqlController < ApiController
     GetOccasions GetStyles CreateRsvp GetInvitation GetInvitationWishList
     ReserveWishListItem ReleaseWishListReservation GetRegistry
     SetWishListReservationPurchased GetWishListClaim
-    OrganizationInvitationPreview
+    OrganizationInvitationPreview CastPollBallot
   ].freeze
 
   use ApolloUploadServer::Middleware

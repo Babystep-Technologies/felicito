@@ -454,6 +454,62 @@ class Invitation
     sig { returns(T::Boolean) }
     def organization_previously_changed?; end
 
+    sig { returns(T::Array[T.untyped]) }
+    def poll_comment_ids; end
+
+    sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
+    def poll_comment_ids=(ids); end
+
+    # This method is created by ActiveRecord on the `Invitation` class because it declared `has_many :poll_comments`.
+    # 🔗 [Rails guide for `has_many` association](https://guides.rubyonrails.org/association_basics.html#the-has-many-association)
+    sig { returns(::PollComment::PrivateCollectionProxy) }
+    def poll_comments; end
+
+    sig { params(value: T::Enumerable[::PollComment]).void }
+    def poll_comments=(value); end
+
+    sig { returns(T::Array[T.untyped]) }
+    def poll_place_option_ids; end
+
+    sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
+    def poll_place_option_ids=(ids); end
+
+    # This method is created by ActiveRecord on the `Invitation` class because it declared `has_many :poll_place_options`.
+    # 🔗 [Rails guide for `has_many` association](https://guides.rubyonrails.org/association_basics.html#the-has-many-association)
+    sig { returns(::PollPlaceOption::PrivateCollectionProxy) }
+    def poll_place_options; end
+
+    sig { params(value: T::Enumerable[::PollPlaceOption]).void }
+    def poll_place_options=(value); end
+
+    sig { returns(T::Array[T.untyped]) }
+    def poll_time_option_ids; end
+
+    sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
+    def poll_time_option_ids=(ids); end
+
+    # This method is created by ActiveRecord on the `Invitation` class because it declared `has_many :poll_time_options`.
+    # 🔗 [Rails guide for `has_many` association](https://guides.rubyonrails.org/association_basics.html#the-has-many-association)
+    sig { returns(::PollTimeOption::PrivateCollectionProxy) }
+    def poll_time_options; end
+
+    sig { params(value: T::Enumerable[::PollTimeOption]).void }
+    def poll_time_options=(value); end
+
+    sig { returns(T::Array[T.untyped]) }
+    def poll_voter_ids; end
+
+    sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
+    def poll_voter_ids=(ids); end
+
+    # This method is created by ActiveRecord on the `Invitation` class because it declared `has_many :poll_voters`.
+    # 🔗 [Rails guide for `has_many` association](https://guides.rubyonrails.org/association_basics.html#the-has-many-association)
+    sig { returns(::PollVoter::PrivateCollectionProxy) }
+    def poll_voters; end
+
+    sig { params(value: T::Enumerable[::PollVoter]).void }
+    def poll_voters=(value); end
+
     sig { returns(T.nilable(::WishList)) }
     def registry; end
 
@@ -764,6 +820,61 @@ class Invitation
 
     sig { void }
     def attire_will_change!; end
+
+    sig { returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def closed_at; end
+
+    sig { params(value: T.nilable(::ActiveSupport::TimeWithZone)).returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def closed_at=(value); end
+
+    sig { returns(T::Boolean) }
+    def closed_at?; end
+
+    sig { returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def closed_at_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def closed_at_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def closed_at_came_from_user?; end
+
+    sig { returns(T.nilable([T.nilable(::ActiveSupport::TimeWithZone), T.nilable(::ActiveSupport::TimeWithZone)])) }
+    def closed_at_change; end
+
+    sig { returns(T.nilable([T.nilable(::ActiveSupport::TimeWithZone), T.nilable(::ActiveSupport::TimeWithZone)])) }
+    def closed_at_change_to_be_saved; end
+
+    sig do
+      params(
+        from: T.nilable(::ActiveSupport::TimeWithZone),
+        to: T.nilable(::ActiveSupport::TimeWithZone)
+      ).returns(T::Boolean)
+    end
+    def closed_at_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def closed_at_in_database; end
+
+    sig { returns(T.nilable([T.nilable(::ActiveSupport::TimeWithZone), T.nilable(::ActiveSupport::TimeWithZone)])) }
+    def closed_at_previous_change; end
+
+    sig do
+      params(
+        from: T.nilable(::ActiveSupport::TimeWithZone),
+        to: T.nilable(::ActiveSupport::TimeWithZone)
+      ).returns(T::Boolean)
+    end
+    def closed_at_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def closed_at_previously_was; end
+
+    sig { returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def closed_at_was; end
+
+    sig { void }
+    def closed_at_will_change!; end
 
     sig { returns(::ActiveSupport::TimeWithZone) }
     def created_at; end
@@ -1190,6 +1301,51 @@ class Invitation
     sig { void }
     def flagged_at_will_change!; end
 
+    sig { returns(T::Boolean) }
+    def hide_results_until_closed; end
+
+    sig { params(value: T::Boolean).returns(T::Boolean) }
+    def hide_results_until_closed=(value); end
+
+    sig { returns(T::Boolean) }
+    def hide_results_until_closed?; end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def hide_results_until_closed_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def hide_results_until_closed_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def hide_results_until_closed_came_from_user?; end
+
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def hide_results_until_closed_change; end
+
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def hide_results_until_closed_change_to_be_saved; end
+
+    sig { params(from: T::Boolean, to: T::Boolean).returns(T::Boolean) }
+    def hide_results_until_closed_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def hide_results_until_closed_in_database; end
+
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def hide_results_until_closed_previous_change; end
+
+    sig { params(from: T::Boolean, to: T::Boolean).returns(T::Boolean) }
+    def hide_results_until_closed_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def hide_results_until_closed_previously_was; end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def hide_results_until_closed_was; end
+
+    sig { void }
+    def hide_results_until_closed_will_change!; end
+
     sig { returns(::Integer) }
     def id; end
 
@@ -1500,6 +1656,51 @@ class Invitation
     sig { returns(T.untyped) }
     def place_in_database; end
 
+    sig { returns(T::Boolean) }
+    def place_poll; end
+
+    sig { params(value: T::Boolean).returns(T::Boolean) }
+    def place_poll=(value); end
+
+    sig { returns(T::Boolean) }
+    def place_poll?; end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def place_poll_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def place_poll_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def place_poll_came_from_user?; end
+
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def place_poll_change; end
+
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def place_poll_change_to_be_saved; end
+
+    sig { params(from: T::Boolean, to: T::Boolean).returns(T::Boolean) }
+    def place_poll_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def place_poll_in_database; end
+
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def place_poll_previous_change; end
+
+    sig { params(from: T::Boolean, to: T::Boolean).returns(T::Boolean) }
+    def place_poll_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def place_poll_previously_was; end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def place_poll_was; end
+
+    sig { void }
+    def place_poll_will_change!; end
+
     sig { returns(T.nilable([T.untyped, T.untyped])) }
     def place_previous_change; end
 
@@ -1615,11 +1816,59 @@ class Invitation
     sig { void }
     def reminder_sent_at_will_change!; end
 
+    sig { returns(T::Boolean) }
+    def require_login_to_vote; end
+
+    sig { params(value: T::Boolean).returns(T::Boolean) }
+    def require_login_to_vote=(value); end
+
+    sig { returns(T::Boolean) }
+    def require_login_to_vote?; end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def require_login_to_vote_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def require_login_to_vote_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def require_login_to_vote_came_from_user?; end
+
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def require_login_to_vote_change; end
+
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def require_login_to_vote_change_to_be_saved; end
+
+    sig { params(from: T::Boolean, to: T::Boolean).returns(T::Boolean) }
+    def require_login_to_vote_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def require_login_to_vote_in_database; end
+
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def require_login_to_vote_previous_change; end
+
+    sig { params(from: T::Boolean, to: T::Boolean).returns(T::Boolean) }
+    def require_login_to_vote_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def require_login_to_vote_previously_was; end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def require_login_to_vote_was; end
+
+    sig { void }
+    def require_login_to_vote_will_change!; end
+
     sig { void }
     def restore_allow_plus_one!; end
 
     sig { void }
     def restore_attire!; end
+
+    sig { void }
+    def restore_closed_at!; end
 
     sig { void }
     def restore_created_at!; end
@@ -1649,6 +1898,9 @@ class Invitation
     def restore_flagged_at!; end
 
     sig { void }
+    def restore_hide_results_until_closed!; end
+
+    sig { void }
     def restore_id!; end
 
     sig { void }
@@ -1670,16 +1922,31 @@ class Invitation
     def restore_place!; end
 
     sig { void }
+    def restore_place_poll!; end
+
+    sig { void }
     def restore_registry_id!; end
 
     sig { void }
     def restore_reminder_sent_at!; end
 
     sig { void }
+    def restore_require_login_to_vote!; end
+
+    sig { void }
     def restore_rsvp_deadline!; end
 
     sig { void }
+    def restore_slot_duration_minutes!; end
+
+    sig { void }
     def restore_slug!; end
+
+    sig { void }
+    def restore_state!; end
+
+    sig { void }
+    def restore_time_poll!; end
 
     sig { void }
     def restore_title!; end
@@ -1689,6 +1956,9 @@ class Invitation
 
     sig { void }
     def restore_user_id!; end
+
+    sig { void }
+    def restore_voting_deadline!; end
 
     sig { void }
     def restore_wish_list_items!; end
@@ -1750,6 +2020,12 @@ class Invitation
     sig { returns(T::Boolean) }
     def saved_change_to_attire?; end
 
+    sig { returns(T.nilable([T.nilable(::ActiveSupport::TimeWithZone), T.nilable(::ActiveSupport::TimeWithZone)])) }
+    def saved_change_to_closed_at; end
+
+    sig { returns(T::Boolean) }
+    def saved_change_to_closed_at?; end
+
     sig { returns(T.nilable([::ActiveSupport::TimeWithZone, ::ActiveSupport::TimeWithZone])) }
     def saved_change_to_created_at; end
 
@@ -1804,6 +2080,12 @@ class Invitation
     sig { returns(T::Boolean) }
     def saved_change_to_flagged_at?; end
 
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def saved_change_to_hide_results_until_closed; end
+
+    sig { returns(T::Boolean) }
+    def saved_change_to_hide_results_until_closed?; end
+
     sig { returns(T.nilable([::Integer, ::Integer])) }
     def saved_change_to_id; end
 
@@ -1846,6 +2128,12 @@ class Invitation
     sig { returns(T::Boolean) }
     def saved_change_to_place?; end
 
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def saved_change_to_place_poll; end
+
+    sig { returns(T::Boolean) }
+    def saved_change_to_place_poll?; end
+
     sig { returns(T.nilable([T.nilable(::Integer), T.nilable(::Integer)])) }
     def saved_change_to_registry_id; end
 
@@ -1858,17 +2146,41 @@ class Invitation
     sig { returns(T::Boolean) }
     def saved_change_to_reminder_sent_at?; end
 
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def saved_change_to_require_login_to_vote; end
+
+    sig { returns(T::Boolean) }
+    def saved_change_to_require_login_to_vote?; end
+
     sig { returns(T.nilable([T.nilable(::Date), T.nilable(::Date)])) }
     def saved_change_to_rsvp_deadline; end
 
     sig { returns(T::Boolean) }
     def saved_change_to_rsvp_deadline?; end
 
+    sig { returns(T.nilable([::Integer, ::Integer])) }
+    def saved_change_to_slot_duration_minutes; end
+
+    sig { returns(T::Boolean) }
+    def saved_change_to_slot_duration_minutes?; end
+
     sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
     def saved_change_to_slug; end
 
     sig { returns(T::Boolean) }
     def saved_change_to_slug?; end
+
+    sig { returns(T.nilable([::String, ::String])) }
+    def saved_change_to_state; end
+
+    sig { returns(T::Boolean) }
+    def saved_change_to_state?; end
+
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def saved_change_to_time_poll; end
+
+    sig { returns(T::Boolean) }
+    def saved_change_to_time_poll?; end
 
     sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
     def saved_change_to_title; end
@@ -1888,11 +2200,62 @@ class Invitation
     sig { returns(T::Boolean) }
     def saved_change_to_user_id?; end
 
+    sig { returns(T.nilable([T.nilable(::ActiveSupport::TimeWithZone), T.nilable(::ActiveSupport::TimeWithZone)])) }
+    def saved_change_to_voting_deadline; end
+
+    sig { returns(T::Boolean) }
+    def saved_change_to_voting_deadline?; end
+
     sig { returns(T.nilable([T.untyped, T.untyped])) }
     def saved_change_to_wish_list_items; end
 
     sig { returns(T::Boolean) }
     def saved_change_to_wish_list_items?; end
+
+    sig { returns(::Integer) }
+    def slot_duration_minutes; end
+
+    sig { params(value: ::Integer).returns(::Integer) }
+    def slot_duration_minutes=(value); end
+
+    sig { returns(T::Boolean) }
+    def slot_duration_minutes?; end
+
+    sig { returns(T.nilable(::Integer)) }
+    def slot_duration_minutes_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def slot_duration_minutes_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def slot_duration_minutes_came_from_user?; end
+
+    sig { returns(T.nilable([::Integer, ::Integer])) }
+    def slot_duration_minutes_change; end
+
+    sig { returns(T.nilable([::Integer, ::Integer])) }
+    def slot_duration_minutes_change_to_be_saved; end
+
+    sig { params(from: ::Integer, to: ::Integer).returns(T::Boolean) }
+    def slot_duration_minutes_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::Integer)) }
+    def slot_duration_minutes_in_database; end
+
+    sig { returns(T.nilable([::Integer, ::Integer])) }
+    def slot_duration_minutes_previous_change; end
+
+    sig { params(from: ::Integer, to: ::Integer).returns(T::Boolean) }
+    def slot_duration_minutes_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::Integer)) }
+    def slot_duration_minutes_previously_was; end
+
+    sig { returns(T.nilable(::Integer)) }
+    def slot_duration_minutes_was; end
+
+    sig { void }
+    def slot_duration_minutes_will_change!; end
 
     sig { returns(T.nilable(::String)) }
     def slug; end
@@ -1938,6 +2301,96 @@ class Invitation
 
     sig { void }
     def slug_will_change!; end
+
+    sig { returns(::String) }
+    def state; end
+
+    sig { params(value: ::String).returns(::String) }
+    def state=(value); end
+
+    sig { returns(T::Boolean) }
+    def state?; end
+
+    sig { returns(T.nilable(::String)) }
+    def state_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def state_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def state_came_from_user?; end
+
+    sig { returns(T.nilable([::String, ::String])) }
+    def state_change; end
+
+    sig { returns(T.nilable([::String, ::String])) }
+    def state_change_to_be_saved; end
+
+    sig { params(from: ::String, to: ::String).returns(T::Boolean) }
+    def state_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def state_in_database; end
+
+    sig { returns(T.nilable([::String, ::String])) }
+    def state_previous_change; end
+
+    sig { params(from: ::String, to: ::String).returns(T::Boolean) }
+    def state_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def state_previously_was; end
+
+    sig { returns(T.nilable(::String)) }
+    def state_was; end
+
+    sig { void }
+    def state_will_change!; end
+
+    sig { returns(T::Boolean) }
+    def time_poll; end
+
+    sig { params(value: T::Boolean).returns(T::Boolean) }
+    def time_poll=(value); end
+
+    sig { returns(T::Boolean) }
+    def time_poll?; end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def time_poll_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def time_poll_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def time_poll_came_from_user?; end
+
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def time_poll_change; end
+
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def time_poll_change_to_be_saved; end
+
+    sig { params(from: T::Boolean, to: T::Boolean).returns(T::Boolean) }
+    def time_poll_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def time_poll_in_database; end
+
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def time_poll_previous_change; end
+
+    sig { params(from: T::Boolean, to: T::Boolean).returns(T::Boolean) }
+    def time_poll_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def time_poll_previously_was; end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def time_poll_was; end
+
+    sig { void }
+    def time_poll_will_change!; end
 
     sig { returns(T.nilable(::String)) }
     def title; end
@@ -2074,11 +2527,69 @@ class Invitation
     sig { void }
     def user_id_will_change!; end
 
+    sig { returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def voting_deadline; end
+
+    sig { params(value: T.nilable(::ActiveSupport::TimeWithZone)).returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def voting_deadline=(value); end
+
+    sig { returns(T::Boolean) }
+    def voting_deadline?; end
+
+    sig { returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def voting_deadline_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def voting_deadline_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def voting_deadline_came_from_user?; end
+
+    sig { returns(T.nilable([T.nilable(::ActiveSupport::TimeWithZone), T.nilable(::ActiveSupport::TimeWithZone)])) }
+    def voting_deadline_change; end
+
+    sig { returns(T.nilable([T.nilable(::ActiveSupport::TimeWithZone), T.nilable(::ActiveSupport::TimeWithZone)])) }
+    def voting_deadline_change_to_be_saved; end
+
+    sig do
+      params(
+        from: T.nilable(::ActiveSupport::TimeWithZone),
+        to: T.nilable(::ActiveSupport::TimeWithZone)
+      ).returns(T::Boolean)
+    end
+    def voting_deadline_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def voting_deadline_in_database; end
+
+    sig { returns(T.nilable([T.nilable(::ActiveSupport::TimeWithZone), T.nilable(::ActiveSupport::TimeWithZone)])) }
+    def voting_deadline_previous_change; end
+
+    sig do
+      params(
+        from: T.nilable(::ActiveSupport::TimeWithZone),
+        to: T.nilable(::ActiveSupport::TimeWithZone)
+      ).returns(T::Boolean)
+    end
+    def voting_deadline_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def voting_deadline_previously_was; end
+
+    sig { returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def voting_deadline_was; end
+
+    sig { void }
+    def voting_deadline_will_change!; end
+
     sig { returns(T::Boolean) }
     def will_save_change_to_allow_plus_one?; end
 
     sig { returns(T::Boolean) }
     def will_save_change_to_attire?; end
+
+    sig { returns(T::Boolean) }
+    def will_save_change_to_closed_at?; end
 
     sig { returns(T::Boolean) }
     def will_save_change_to_created_at?; end
@@ -2108,6 +2619,9 @@ class Invitation
     def will_save_change_to_flagged_at?; end
 
     sig { returns(T::Boolean) }
+    def will_save_change_to_hide_results_until_closed?; end
+
+    sig { returns(T::Boolean) }
     def will_save_change_to_id?; end
 
     sig { returns(T::Boolean) }
@@ -2129,16 +2643,31 @@ class Invitation
     def will_save_change_to_place?; end
 
     sig { returns(T::Boolean) }
+    def will_save_change_to_place_poll?; end
+
+    sig { returns(T::Boolean) }
     def will_save_change_to_registry_id?; end
 
     sig { returns(T::Boolean) }
     def will_save_change_to_reminder_sent_at?; end
 
     sig { returns(T::Boolean) }
+    def will_save_change_to_require_login_to_vote?; end
+
+    sig { returns(T::Boolean) }
     def will_save_change_to_rsvp_deadline?; end
 
     sig { returns(T::Boolean) }
+    def will_save_change_to_slot_duration_minutes?; end
+
+    sig { returns(T::Boolean) }
     def will_save_change_to_slug?; end
+
+    sig { returns(T::Boolean) }
+    def will_save_change_to_state?; end
+
+    sig { returns(T::Boolean) }
+    def will_save_change_to_time_poll?; end
 
     sig { returns(T::Boolean) }
     def will_save_change_to_title?; end
@@ -2148,6 +2677,9 @@ class Invitation
 
     sig { returns(T::Boolean) }
     def will_save_change_to_user_id?; end
+
+    sig { returns(T::Boolean) }
+    def will_save_change_to_voting_deadline?; end
 
     sig { returns(T::Boolean) }
     def will_save_change_to_wish_list_items?; end
