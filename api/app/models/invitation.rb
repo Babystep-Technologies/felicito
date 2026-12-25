@@ -49,10 +49,9 @@ class Invitation < ApplicationRecord
   # Validate event_time format (HH:MM)
   validate :event_time_format
 
-  # Archived invitations are hidden everywhere, the way archived cards are. The
-  # only writer is Mutations::UpdateInvitationByAdmin — there is no user-facing
-  # invitation delete — so this scope exists to make admin's archive action
-  # actually take an invitation out of circulation.
+  # Deleted (archived) invitations are hidden everywhere, the way archived cards
+  # are. Written by Mutations::DeleteInvitation and
+  # Mutations::UpdateInvitationByAdmin, which can also restore one.
   default_scope { where(deleted_at: nil) }
 
   def delete!; update!(deleted_at: Time.current); end

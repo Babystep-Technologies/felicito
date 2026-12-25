@@ -111,6 +111,15 @@ const DELETE_CARD = gql`
   }
 `;
 
+const DELETE_INVITATION = gql`
+  mutation DeleteInvitation($input: DeleteInvitationInput!) {
+    deleteInvitation(input: $input) {
+      success
+      errors
+    }
+  }
+`;
+
 // Card kinds the dashboard buckets cards into. A kind the API knows about but this list
 // doesn't have yet falls back to the first entry, so no card ever goes missing.
 const CARD_KINDS: CardKind[] = ['group', 'one_on_one'];
@@ -184,6 +193,8 @@ const Dashboard: React.FC = () => {
   const [deleteCard] = useMutation(DELETE_CARD);
   const [deleteRegistry] = useMutation(DELETE_REGISTRY);
   const [registryToDelete, setRegistryToDelete] = useState<string | null>(null);
+  const [deleteInvitation, { loading: deletingInvitation }] = useMutation(DELETE_INVITATION);
+  const [invitationToDelete, setInvitationToDelete] = useState<string | null>(null);
 
   // Wait for the context to resolve before asking: firing early would send
   // organizationId: null and flash the user's personal cards inside an organization.
@@ -277,6 +288,26 @@ const Dashboard: React.FC = () => {
     setRegistryToDelete(null);
   };
 
+  const confirmDeleteInvitation = async () => {
+    if (!invitationToDelete) return;
+
+    try {
+      const result = await deleteInvitation({
+        variables: { input: { externalId: invitationToDelete } },
+      });
+      const payload = result.data?.deleteInvitation;
+      if (payload?.success) {
+        await refetchInvitations();
+        toast.success('Invitation deleted');
+      } else {
+        toast.error(payload?.errors?.[0] ?? 'Failed to delete invitation');
+      }
+    } catch {
+      toast.error('Failed to delete invitation');
+    }
+    setInvitationToDelete(null);
+  };
+
   const handleCardShareClick = (cardId: string) => {
     setSelectedCardId(cardId);
     setSelectedItemType('card');
@@ -340,6 +371,7 @@ const Dashboard: React.FC = () => {
             invitations={invitations}
             onRefetch={refetchInvitations}
             onShareClick={handleInvitationShareClick}
+            onDelete={setInvitationToDelete}
             limit={limit}
           />
         );
@@ -454,6 +486,30 @@ const Dashboard: React.FC = () => {
               Cancel
             </Button>
             <Button variant="destructive" onClick={confirmDeleteRegistry}>
+              Delete
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={!!invitationToDelete}
+        onOpenChange={open => !open && setInvitationToDelete(null)}
+      >
+        <DialogContent className="p-6 w-96">
+          <DialogHeader>
+            <DialogTitle>Delete this invitation?</DialogTitle>
+          </DialogHeader>
+          <p>Guests will no longer be able to open it or RSVP. This action cannot be undone.</p>
+          <div className="flex justify-end space-x-4 mt-4">
+            <Button variant="outline" onClick={() => setInvitationToDelete(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={confirmDeleteInvitation}
+              disabled={deletingInvitation}
+            >
               Delete
             </Button>
           </div>

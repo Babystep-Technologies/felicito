@@ -227,7 +227,10 @@ const InvitationWithImageLoader: React.FC<{
                     <Button
                       variant="ghost"
                       className="w-full justify-start text-red-600"
-                      onClick={() => onDelete(invitation.externalId)}
+                      onClick={() => {
+                        onOpenSheet('');
+                        onDelete(invitation.externalId);
+                      }}
                     >
                       Delete
                     </Button>
@@ -275,6 +278,7 @@ interface InvitationsListProps {
   invitations: InvitationType[];
   onRefetch: () => void;
   onShareClick: (invitationId: string) => void;
+  onDelete: (invitationId: string) => void;
   // The "All" view previews only the first few invitations.
   limit?: number;
 }
@@ -282,6 +286,7 @@ interface InvitationsListProps {
 export const InvitationsList: React.FC<InvitationsListProps> = ({
   invitations,
   onShareClick,
+  onDelete,
   limit,
 }) => {
   const navigate = useNavigate();
@@ -302,12 +307,7 @@ export const InvitationsList: React.FC<InvitationsListProps> = ({
             onEdit={id => navigate(`/invitation/${id}/edit`)}
             onShare={onShareClick}
             onPreview={id => navigate(`/invitation/${id}`)}
-            onDelete={id => {
-              // This will be handled by parent component
-              window.dispatchEvent(
-                new CustomEvent('deleteInvitation', { detail: { invitationId: id } })
-              );
-            }}
+            onDelete={onDelete}
             onOpenSheet={setOpenSheetInvitationId}
             openSheetInvitationId={openSheetInvitationId}
             navigate={navigate}
