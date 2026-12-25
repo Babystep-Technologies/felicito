@@ -16,6 +16,11 @@ import {
 import RSVPForm from './components/RSVPForm';
 import RSVPGuestEntry from './components/RSVPGuestEntry';
 import HostView from './components/HostView';
+import PollHost from './components/PollHost';
+import PollSummary from './components/PollSummary';
+import PollVote from './components/PollVote';
+import ConfirmedDialog from './components/ConfirmedDialog';
+import { GET_INVITATION_POLL, voterTokenKey, type Poll } from './pollData';
 import LocationDetails from './components/LocationDetails';
 import { INVITATION_PLACE_FIELDS } from '@/types/invitationPlace';
 import LoadingScreen from '@/components/Loading';
@@ -65,6 +70,10 @@ const GET_INVITATION = gql`
         id
       }
       viewerCanEdit
+      state
+      poll {
+        open
+      }
       rsvpCounts {
         going
         maybe
@@ -134,8 +143,10 @@ const InvitationView: React.FC = () => {
   const [isUpdatingRsvp, setIsUpdatingRsvp] = useState(false);
   // The host lands on their own management view; this flips them to what a guest sees.
   const [viewAsGuest, setViewAsGuest] = useState(false);
+  // Set when the host has just turned a poll into an invitation, to say so.
+  const [justConfirmed, setJustConfirmed] = useState(false);
 
-  const { data, loading, error } = useQuery(GET_INVITATION, {
+  const { data, loading, error, refetch } = useQuery(GET_INVITATION, {
     variables: { externalId: id },
     skip: !id,
     onError: err => {
@@ -184,6 +195,18 @@ const InvitationView: React.FC = () => {
     }
   }, [id, invitation?.id, user?.email, checkRsvp]);
 
+  // A confirmed poll keeps its results, and someone who said they could make the winning time
+  // gets the RSVP filled in for them.
+  const { data: pollData } = useQuery(GET_INVITATION_POLL, {
+    variables: { externalId: id, voterToken: id ? localStorage.getItem(voterTokenKey(id)) : null },
+    skip: !invitation?.poll || invitation.state === 'polling',
+    fetchPolicy: 'network-only',
+  });
+  const confirmedPoll: Poll | undefined = pollData?.invitation?.poll;
+  const ballot = confirmedPoll?.myBallot;
+  const chosenTimeId = confirmedPoll?.timeOptions.find(option => option.chosen)?.id;
+  const votedForTime = Boolean(ballot?.timeAnswers.some(a => a.optionId === chosenTimeId));
+
   const rsvpCounts = invitation?.rsvpCounts || {
     going: 0,
     maybe: 0,
@@ -214,16 +237,54 @@ const InvitationView: React.FC = () => {
     );
   }
 
-  if (isCreator && !viewAsGuest) {
-    return (
-      <HostView
+  if (invitation.state === 'polling') {
+    return isCreator && !viewAsGuest ? (
+      <PollHost
         externalId={invitation.externalId}
         title={invitation.title}
-        eventDate={invitation.eventDate}
-        eventTime={invitation.eventTime}
-        location={invitation.location}
         onViewAsGuest={() => setViewAsGuest(true)}
+        known={invitation}
+        onConfirmed={async () => {
+          setViewAsGuest(false);
+          await refetch();
+          setJustConfirmed(true);
+        }}
       />
+    ) : (
+      <PollVote
+        externalId={invitation.externalId}
+        known={invitation}
+        title={invitation.title}
+        description={invitation.description}
+        coverImageUrl={invitation.coverImageUrl}
+        hostBar={
+          isCreator && (
+            <Button variant="outline" size="sm" onClick={() => setViewAsGuest(false)}>
+              Host view
+            </Button>
+          )
+        }
+      />
+    );
+  }
+
+  if (isCreator && !viewAsGuest) {
+    return (
+      <>
+        <HostView
+          externalId={invitation.externalId}
+          title={invitation.title}
+          eventDate={invitation.eventDate}
+          eventTime={invitation.eventTime}
+          location={invitation.location}
+          onViewAsGuest={() => setViewAsGuest(true)}
+        />
+        <ConfirmedDialog
+          open={justConfirmed}
+          externalId={invitation.externalId}
+          onClose={() => setJustConfirmed(false)}
+        />
+      </>
     );
   }
 
@@ -453,6 +514,8 @@ const InvitationView: React.FC = () => {
 
           {/* Right Column - RSVP */}
           <div className="space-y-6">
+            {confirmedPoll && <PollSummary poll={confirmedPoll} />}
+
             {/* RSVP Stats */}
             <Card className="p-5 bg-white/95 backdrop-blur border">
               <h3 className="text-base font-semibold mb-4 flex items-center gap-2 text-gray-700">
@@ -519,7 +582,7 @@ const InvitationView: React.FC = () => {
             {/* RSVP Form */}
             {(!hasRSVPd || isUpdatingRsvp) && !isRSVPClosed ? (
               // Show guest entry choice if not logged in and not in guest mode
-              !user && !isGuestMode && !isUpdatingRsvp ? (
+              !user && !isGuestMode && !isUpdatingRsvp && !votedForTime ? (
                 <RSVPGuestEntry
                   invitationId={id || ''}
                   onContinueAsGuest={() => setIsGuestMode(true)}
@@ -536,12 +599,15 @@ const InvitationView: React.FC = () => {
                     </Button>
                   )}
                   <RSVPForm
+                    // Remounted when the ballot arrives, so its initial values apply.
+                    key={votedForTime ? 'voter' : 'guest'}
+                    defaultStatus={votedForTime ? 'going' : undefined}
                     invitationId={invitation.id}
                     maxAdditionalGuests={invitation.maxAdditionalGuests || 0}
                     onSubmit={handleRSVPSubmit}
                     existingRsvp={existingRsvp}
-                    defaultName={user?.name || ''}
-                    defaultEmail={user?.email || ''}
+                    defaultName={user?.name || (votedForTime && ballot?.name) || ''}
+                    defaultEmail={user?.email || (votedForTime && ballot?.email) || ''}
                   />
                 </div>
               )

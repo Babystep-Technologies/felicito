@@ -33,6 +33,7 @@ const GET_GUEST_LIST = gql`
       externalId
       title
       eventDate
+      state
       eventTime
       viewerCanEdit
       nextReminderAt
@@ -138,7 +139,9 @@ const GuestList: React.FC = () => {
 
   if (loading && !invitation) return <LoadingScreen />;
   if (!id || !invitation) return <Navigate to="/" replace />;
-  if (!invitation.viewerCanEdit) return <Navigate to={`/invitation/${id}`} replace />;
+  // No guest list until the poll is confirmed.
+  if (!invitation.viewerCanEdit || invitation.state === 'polling')
+    return <Navigate to={`/invitation/${id}`} replace />;
 
   const rsvps: GuestRsvp[] = [...invitation.rsvps].sort(
     (a: GuestRsvp, b: GuestRsvp) => Date.parse(b.createdAt) - Date.parse(a.createdAt)

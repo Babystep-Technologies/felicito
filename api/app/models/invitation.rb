@@ -12,6 +12,45 @@ class Invitation < ApplicationRecord
 
   has_one_attached :cover_image
 
+  STATES = %w[polling confirmed].freeze
+  MIN_POLL_OPTIONS = 2
+  MAX_POLL_OPTIONS = 30
+
+  has_many :poll_time_options, -> { order(:starts_at) }, dependent: :destroy
+  has_many :poll_place_options, -> { order(:id) }, dependent: :destroy
+  has_many :poll_voters, -> { order(:id) }, dependent: :destroy
+  has_many :poll_comments, dependent: :destroy
+
+  validates :state, inclusion: { in: STATES }
+  validates :slot_duration_minutes, numericality: { only_integer: true, in: 15..1440 }
+
+  def polling? = state == "polling"
+  def poll? = time_poll || place_poll
+  # True while guests are still choosing the time, so there is no date to require or show.
+  def awaiting_time? = polling? && time_poll
+
+  # The option the host is offered first. Ties go to more Yes votes, then the earlier option.
+  def leading_time_option
+    poll_time_options.max_by { |option| [ option.score, option.yes_count, -option.starts_at.to_i ] }
+  end
+
+  # Ties go to more first choices, then the earlier option.
+  def leading_place_option
+    count = poll_place_options.size
+    poll_place_options.max_by { |option| [ option.points(count), option.first_choice_count, -option.id.to_i ] }
+  end
+
+  # A poll's start time as the date and HH:MM in the event's own timezone.
+  def local_date_and_time(starts_at)
+    local = starts_at.in_time_zone(ActiveSupport::TimeZone[event_timezone.to_s] || "UTC")
+    [ local.to_date, local.strftime("%H:%M") ]
+  end
+
+  def voting_open?
+    deadline = voting_deadline
+    polling? && closed_at.nil? && (deadline.nil? || deadline.future?)
+  end
+
   validates :title, presence: true
 
   # One reminder to the guest list per day, so a host can't use it to spam (#319).
@@ -36,8 +75,8 @@ class Invitation < ApplicationRecord
     date = event_date
     !date.nil? && date < today
   end
-  validates :event_date, presence: true
-  validates :event_time, presence: true
+  validates :event_date, presence: true, unless: :awaiting_time?
+  validates :event_time, presence: true, unless: :awaiting_time?
   validates :external_id, presence: true, uniqueness: true
   validates :slug, uniqueness: true, allow_nil: true,
     format: { with: /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/, message: "must be lowercase letters, numbers, and hyphens only" },

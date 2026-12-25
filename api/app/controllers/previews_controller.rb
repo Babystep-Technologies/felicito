@@ -300,6 +300,8 @@ class PreviewsController < ApplicationController
   end
 
   def invitation_og_description_for(invitation)
+    return "Vote on the details for #{invitation.title}." if invitation.polling?
+
     date_str = invitation.event_date.strftime("%B %d, %Y")
     time_str = Time.parse(invitation.event_time).strftime("%I:%M %p")
 

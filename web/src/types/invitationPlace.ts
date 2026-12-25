@@ -5,6 +5,7 @@
  */
 export interface InvitationPlace {
   name?: string | null;
+  address?: string | null;
   category?: string | null;
   lat: number;
   lon: number;
@@ -20,6 +21,7 @@ export interface InvitationPlace {
 /** The GraphQL selection for a place, shared by the queries that read one. */
 export const INVITATION_PLACE_FIELDS = `
   name
+  address
   category
   lat
   lon
@@ -37,6 +39,7 @@ export function toPlaceInput(place: InvitationPlace | null) {
   if (!place) return null;
   return {
     name: place.name ?? null,
+    address: place.address ?? null,
     category: place.category ?? null,
     lat: place.lat,
     lon: place.lon,

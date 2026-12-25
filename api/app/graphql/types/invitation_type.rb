@@ -11,8 +11,9 @@ module Types
     field :location, String, null: true
     # Null when the host typed an address rather than picking a suggested place.
     field :place, Types::InvitationPlaceType, null: true
-    field :event_date, GraphQL::Types::ISO8601Date, null: false
-    field :event_time, String, null: false
+    # Null while guests are still voting on the time.
+    field :event_date, GraphQL::Types::ISO8601Date, null: true
+    field :event_time, String, null: true
     field :event_timezone, String, null: true
     field :rsvp_deadline, GraphQL::Types::ISO8601Date, null: true
     field :cover_image_url, String, null: true
@@ -33,6 +34,9 @@ module Types
     field :rsvps, [ Types::RsvpType ], null: false, description: "Hosts and admins only; empty for everyone else."
     field :viewer_can_edit, Boolean, null: false
     field :rsvp_counts, Types::RsvpCountsType, null: false
+    field :state, String, null: false, description: "polling or confirmed."
+    # Null for an invitation that never had a poll.
+    field :poll, Types::InvitationPollType, null: true
     field :wish_list, Types::WishListType, null: true, deprecation_reason: "Use `registry`."
     # A link-out to one of the owner's registries; null unless it is shared, so an invitation never
     # advertises a registry its owner hasn't published.
@@ -70,6 +74,10 @@ module Types
     def host_viewing?
       viewer = context[:current_user]
       !viewer.nil? && object.editable_by?(viewer)
+    end
+
+    def poll
+      object if object.poll?
     end
 
     def registry

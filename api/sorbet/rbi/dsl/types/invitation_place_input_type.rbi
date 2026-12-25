@@ -7,6 +7,9 @@
 
 class Types::InvitationPlaceInputType
   sig { returns(T.nilable(::String)) }
+  def address; end
+
+  sig { returns(T.nilable(::String)) }
   def category; end
 
   sig { returns(T.nilable(::String)) }

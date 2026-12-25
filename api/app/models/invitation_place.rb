@@ -10,7 +10,7 @@
 module InvitationPlace
   extend T::Sig
 
-  STRING_FIELDS = %w[name category osm_type osm_id phone opening_hours cuisine].freeze
+  STRING_FIELDS = %w[name address category osm_type osm_id phone opening_hours cuisine].freeze
   URL_FIELDS = %w[website image_url].freeze
   MAX_STRING_LENGTH = 300
   OSM_TYPES = %w[node way relation].freeze

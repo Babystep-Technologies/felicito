@@ -8,7 +8,16 @@ import { AddressAutocomplete } from '@/components/ui/address-autocomplete';
 import { type InvitationPlace, toPlaceInput } from '@/types/invitationPlace';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Field, FormActions, FormPage, FormSection, INPUT_LIKE } from '@/components/form/FormKit';
+import {
+  ChoiceChips,
+  Field,
+  FormActions,
+  FormPage,
+  FormSection,
+  INPUT_LIKE,
+} from '@/components/form/FormKit';
+import { Switch } from '@/components/ui/switch';
+import { PlaceOptionsPicker, SlotPicker, type SlotKey } from './components/PollCreateFields';
 import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Toaster, toast } from 'sonner';
@@ -17,7 +26,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useOrganization } from '@/contexts/OrganizationContext';
 import { APP_TOKEN_KEY } from '@/lib/constants';
 import { cn } from '@/lib/utils';
-import { detectTimezone } from '@/lib/timezone';
+import { detectTimezone, zonedWallTimeToUtcISO } from '@/lib/timezone';
 import { isInsufficientCreditsError, INSUFFICIENT_CREDITS_REDIRECT } from '@/lib/credits';
 import CoverImageDialog from '../Card/components/CoverImageDialog';
 import { productById } from '@/config/products';
@@ -69,9 +78,49 @@ const InvitationNew: React.FC = () => {
   const [attire, setAttire] = useState('');
   const [customInstructions, setCustomInstructions] = useState('');
 
+  // Polls: let guests vote on the time, the place, or both.
+  const [timePoll, setTimePoll] = useState(false);
+  const [placePoll, setPlacePoll] = useState(false);
+  const [slots, setSlots] = useState<SlotKey[]>([]);
+  const [slotMinutes, setSlotMinutes] = useState(120);
+  const [placeOptions, setPlaceOptions] = useState<InvitationPlace[]>([]);
+  const [requireLogin, setRequireLogin] = useState(false);
+  const [hideResults, setHideResults] = useState(false);
+  const isPoll = timePoll || placePoll;
+
   const [createInvitation] = useMutation(CREATE_INVITATION);
 
-  const isFormValid = title.trim() !== '' && eventDate !== undefined && eventTime !== '';
+  const isFormValid =
+    title.trim() !== '' &&
+    (timePoll ? slots.length >= 2 : eventDate !== undefined && eventTime !== '') &&
+    (!placePoll || placeOptions.length >= 2);
+
+  // Everything about when and where, which differs between an invitation and a poll. For a
+  // poll the deadline field closes voting at the end of that day, in the event's timezone.
+  const whenAndWhere = () => {
+    const deadline = rsvpDeadline ? format(rsvpDeadline, 'yyyy-MM-dd') : null;
+    return {
+      location: placePoll ? null : location || null,
+      place: placePoll ? null : toPlaceInput(place),
+      eventDate: !timePoll && eventDate ? format(eventDate, 'yyyy-MM-dd') : null,
+      eventTime: timePoll ? null : eventTime,
+      eventTimezone: eventTimezone || null,
+      rsvpDeadline: isPoll ? null : deadline,
+      ...(timePoll && {
+        timeOptions: slots.map(slot => {
+          const [date, time] = slot.split('T');
+          return zonedWallTimeToUtcISO(date, time, eventTimezone);
+        }),
+        slotDurationMinutes: slotMinutes,
+      }),
+      ...(placePoll && { placeOptions: placeOptions.map(option => toPlaceInput(option)) }),
+      ...(isPoll && {
+        votingDeadline: deadline && zonedWallTimeToUtcISO(deadline, '23:59', eventTimezone),
+        requireLoginToVote: requireLogin,
+        hideResultsUntilClosed: hideResults,
+      }),
+    };
+  };
 
   const handleCreateInvitation = async () => {
     if (!isFormValid) {
@@ -106,12 +155,7 @@ const InvitationNew: React.FC = () => {
               input: {
                 title,
                 description: description || null,
-                location: location || null,
-                place: toPlaceInput(place),
-                eventDate: eventDate ? format(eventDate, 'yyyy-MM-dd') : null,
-                eventTime,
-                eventTimezone: eventTimezone || null,
-                rsvpDeadline: rsvpDeadline ? format(rsvpDeadline, 'yyyy-MM-dd') : null,
+                ...whenAndWhere(),
                 coverImageFile: null,
                 organizationId: activeOrganization?.id ?? null,
                 maxAdditionalGuests,
@@ -147,7 +191,7 @@ const InvitationNew: React.FC = () => {
           );
         } else {
           const externalId = json.data.createInvitation.invitation.externalId;
-          toast.success('Invitation created!');
+          toast.success(isPoll ? 'Poll created! Share the link.' : 'Invitation created!');
           setTimeout(() => {
             navigate(`/invitation/${externalId}`);
           }, 500);
@@ -159,12 +203,7 @@ const InvitationNew: React.FC = () => {
             input: {
               title,
               description: description || null,
-              location: location || null,
-              place: toPlaceInput(place),
-              eventDate: eventDate ? format(eventDate, 'yyyy-MM-dd') : null,
-              eventTime,
-              eventTimezone: eventTimezone || null,
-              rsvpDeadline: rsvpDeadline ? format(rsvpDeadline, 'yyyy-MM-dd') : null,
+              ...whenAndWhere(),
               coverImageUrl: typeof coverImage === 'string' ? coverImage : null,
               organizationId: activeOrganization?.id ?? null,
               maxAdditionalGuests,
@@ -176,7 +215,7 @@ const InvitationNew: React.FC = () => {
 
         if (data.createInvitation.errors.length === 0) {
           const externalId = data.createInvitation.invitation.externalId;
-          toast.success('Invitation created!');
+          toast.success(isPoll ? 'Poll created! Share the link.' : 'Invitation created!');
           setTimeout(() => {
             navigate(`/invitation/${externalId}`);
           }, 500);
@@ -245,88 +284,123 @@ const InvitationNew: React.FC = () => {
       </FormSection>
 
       <FormSection title="When & where" icon={Calendar}>
-        {/* Date and Time Row */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <ChoiceChips
+          ariaLabel="Time"
+          options={[
+            { value: 'known' as const, label: 'I know when' },
+            { value: 'poll' as const, label: 'Let guests vote' },
+          ]}
+          value={timePoll ? 'poll' : 'known'}
+          onChange={mode => setTimePoll(mode === 'poll')}
+        />
+        {timePoll ? (
           <div className="space-y-2">
-            <Label className="text-base font-semibold flex items-center gap-2">
-              <Calendar className="w-4 h-4" />
-              Date <span className="text-destructive">*</span>
-            </Label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <button
-                  type="button"
-                  className={cn(INPUT_LIKE, !eventDate && 'text-muted-foreground')}
-                >
-                  <Calendar className="size-4 opacity-60" />
-                  {eventDate ? format(eventDate, 'PPP') : <span>Pick a date</span>}
-                </button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
-                <CalendarComponent
-                  mode="single"
-                  selected={eventDate}
-                  onSelect={setEventDate}
-                  initialFocus
-                />
-              </PopoverContent>
-            </Popover>
+            <Label className="text-base font-semibold">Times to vote on</Label>
+            <p className="text-sm text-muted-foreground">
+              Tap at least two start times. They are in the timezone below.
+            </p>
+            <label className="flex items-center gap-2 text-sm">
+              Each lasts
+              <select
+                value={slotMinutes}
+                onChange={e => setSlotMinutes(Number(e.target.value))}
+                className="rounded-md border-2 border-ink bg-card px-2 py-1"
+              >
+                {[1, 2, 3, 4].map(hours => (
+                  <option key={hours} value={hours * 60}>
+                    {hours} {hours === 1 ? 'hour' : 'hours'}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <SlotPicker slots={slots} onChange={setSlots} />
           </div>
+        ) : (
+          <>
+            {/* Date and Time Row */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label className="text-base font-semibold flex items-center gap-2">
+                  <Calendar className="w-4 h-4" />
+                  Date <span className="text-destructive">*</span>
+                </Label>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      className={cn(INPUT_LIKE, !eventDate && 'text-muted-foreground')}
+                    >
+                      <Calendar className="size-4 opacity-60" />
+                      {eventDate ? format(eventDate, 'PPP') : <span>Pick a date</span>}
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <CalendarComponent
+                      mode="single"
+                      selected={eventDate}
+                      onSelect={setEventDate}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
 
-          <div className="space-y-2">
-            <Label className="text-base font-semibold flex items-center gap-2">
-              <Clock className="w-4 h-4" />
-              Time <span className="text-destructive">*</span>
-            </Label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <button
-                  type="button"
-                  className={cn(INPUT_LIKE, !eventTime && 'text-muted-foreground')}
-                >
-                  <Clock className="size-4 opacity-60" />
-                  {eventTime ? (
-                    (() => {
-                      const [hours, minutes] = eventTime.split(':');
-                      const hour = parseInt(hours);
-                      const period = hour >= 12 ? 'pm' : 'am';
-                      const displayHour = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
-                      return `${displayHour}:${minutes}${period}`;
-                    })()
-                  ) : (
-                    <span>Pick a time</span>
-                  )}
-                </button>
-              </PopoverTrigger>
-              <PopoverContent className="w-[140px] p-0" align="start">
-                <div className="max-h-[280px] overflow-y-auto">
-                  {Array.from({ length: 96 }, (_, i) => {
-                    const totalMinutes = i * 15;
-                    const hours = Math.floor(totalMinutes / 60);
-                    const minutes = totalMinutes % 60;
-                    const period = hours >= 12 ? 'pm' : 'am';
-                    const displayHour = hours === 0 ? 12 : hours > 12 ? hours - 12 : hours;
-                    const militaryTime = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
-                    const displayTime = `${displayHour}:${minutes.toString().padStart(2, '0')}${period}`;
+              <div className="space-y-2">
+                <Label className="text-base font-semibold flex items-center gap-2">
+                  <Clock className="w-4 h-4" />
+                  Time <span className="text-destructive">*</span>
+                </Label>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      className={cn(INPUT_LIKE, !eventTime && 'text-muted-foreground')}
+                    >
+                      <Clock className="size-4 opacity-60" />
+                      {eventTime ? (
+                        (() => {
+                          const [hours, minutes] = eventTime.split(':');
+                          const hour = parseInt(hours);
+                          const period = hour >= 12 ? 'pm' : 'am';
+                          const displayHour = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
+                          return `${displayHour}:${minutes}${period}`;
+                        })()
+                      ) : (
+                        <span>Pick a time</span>
+                      )}
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[140px] p-0" align="start">
+                    <div className="max-h-[280px] overflow-y-auto">
+                      {Array.from({ length: 96 }, (_, i) => {
+                        const totalMinutes = i * 15;
+                        const hours = Math.floor(totalMinutes / 60);
+                        const minutes = totalMinutes % 60;
+                        const period = hours >= 12 ? 'pm' : 'am';
+                        const displayHour = hours === 0 ? 12 : hours > 12 ? hours - 12 : hours;
+                        const militaryTime = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+                        const displayTime = `${displayHour}:${minutes.toString().padStart(2, '0')}${period}`;
 
-                    return (
-                      <button
-                        key={militaryTime}
-                        onClick={() => setEventTime(militaryTime)}
-                        className={cn(
-                          'w-full px-4 py-3 text-left hover:bg-accent transition-colors border-b last:border-b-0',
-                          eventTime === militaryTime && 'bg-accent font-semibold'
-                        )}
-                      >
-                        {displayTime}
-                      </button>
-                    );
-                  })}
-                </div>
-              </PopoverContent>
-            </Popover>
-          </div>
-        </div>
+                        return (
+                          <button
+                            key={militaryTime}
+                            onClick={() => setEventTime(militaryTime)}
+                            className={cn(
+                              'w-full px-4 py-3 text-left hover:bg-accent transition-colors border-b last:border-b-0',
+                              eventTime === militaryTime && 'bg-accent font-semibold'
+                            )}
+                          >
+                            {displayTime}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              </div>
+            </div>
+          </>
+        )}
 
         {/* Timezone */}
         <div className="space-y-2">
@@ -355,24 +429,42 @@ const InvitationNew: React.FC = () => {
           </select>
         </div>
 
-        {/* Location */}
-        <div className="space-y-2">
-          <Label htmlFor="location" className="text-base font-semibold flex items-center gap-2">
-            <MapPin className="w-4 h-4" />
-            Location
-          </Label>
-          <AddressAutocomplete
-            id="location"
-            placeholder="123 Party Street, Chicago, IL"
-            value={location}
-            onChange={value => {
-              setLocation(value);
-              setPlace(null);
-            }}
-            onSelect={prediction => setPlace(prediction.place ?? null)}
-            className="border-2"
-          />
-        </div>
+        <ChoiceChips
+          ariaLabel="Place"
+          options={[
+            { value: 'known' as const, label: 'I know where' },
+            { value: 'poll' as const, label: 'Let guests vote' },
+          ]}
+          value={placePoll ? 'poll' : 'known'}
+          onChange={mode => setPlacePoll(mode === 'poll')}
+        />
+        {placePoll ? (
+          <div className="space-y-2">
+            <Label className="text-base font-semibold">Places to vote on</Label>
+            <p className="text-sm text-muted-foreground">
+              Add at least two, favorite first. Your order counts as your vote.
+            </p>
+            <PlaceOptionsPicker places={placeOptions} onChange={setPlaceOptions} />
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <Label htmlFor="location" className="text-base font-semibold flex items-center gap-2">
+              <MapPin className="w-4 h-4" />
+              Location
+            </Label>
+            <AddressAutocomplete
+              id="location"
+              placeholder="123 Party Street, Chicago, IL"
+              value={location}
+              onChange={value => {
+                setLocation(value);
+                setPlace(null);
+              }}
+              onSelect={prediction => setPlace(prediction.place ?? null)}
+              className="border-2"
+            />
+          </div>
+        )}
 
         {/* Description */}
         <div className="space-y-2">
@@ -391,7 +483,9 @@ const InvitationNew: React.FC = () => {
 
         {/* RSVP Deadline */}
         <div className="space-y-2">
-          <Label className="text-base font-semibold">RSVP Deadline (Optional)</Label>
+          <Label className="text-base font-semibold">
+            {isPoll ? 'Voting deadline (optional)' : 'RSVP Deadline (Optional)'}
+          </Label>
           <Popover>
             <PopoverTrigger asChild>
               <button
@@ -412,6 +506,19 @@ const InvitationNew: React.FC = () => {
             </PopoverContent>
           </Popover>
         </div>
+
+        {isPoll && (
+          <div className="space-y-3">
+            <label className="flex items-center justify-between gap-3">
+              Require login to vote
+              <Switch checked={requireLogin} onCheckedChange={setRequireLogin} />
+            </label>
+            <label className="flex items-center justify-between gap-3">
+              Hide results until voting closes
+              <Switch checked={hideResults} onCheckedChange={setHideResults} />
+            </label>
+          </div>
+        )}
       </FormSection>
 
       <FormSection title="Guest details" icon={ListChecks}>
@@ -487,7 +594,7 @@ const InvitationNew: React.FC = () => {
           tone={productById.invitation.tone}
           size="lg"
         >
-          {creating ? 'Creating…' : 'Create invitation'}
+          {creating ? 'Creating…' : isPoll ? 'Create & share poll' : 'Create invitation'}
         </Button>
       </FormActions>
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -276,6 +276,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
   create_table "invitations", force: :cascade do |t|
     t.boolean "allow_plus_one"
     t.string "attire"
+    t.datetime "closed_at"
     t.datetime "created_at", null: false
     t.text "custom_instructions"
     t.datetime "deleted_at"
@@ -285,18 +286,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
     t.string "event_timezone"
     t.string "external_id"
     t.datetime "flagged_at"
+    t.boolean "hide_results_until_closed", default: false, null: false
     t.string "location"
     t.datetime "locked_at"
     t.integer "max_additional_guests", default: 1
     t.bigint "organization_id"
     t.jsonb "place"
+    t.boolean "place_poll", default: false, null: false
     t.bigint "registry_id"
     t.datetime "reminder_sent_at"
+    t.boolean "require_login_to_vote", default: false, null: false
     t.date "rsvp_deadline"
+    t.integer "slot_duration_minutes", default: 120, null: false
     t.string "slug"
+    t.string "state", default: "confirmed", null: false
+    t.boolean "time_poll", default: false, null: false
     t.string "title"
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.datetime "voting_deadline"
     t.jsonb "wish_list_items"
     t.index ["created_at"], name: "index_invitations_on_created_at"
     t.index ["deleted_at"], name: "index_invitations_on_deleted_at"
@@ -404,6 +412,77 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
     t.index ["created_by_id"], name: "index_organizations_on_created_by_id"
     t.index ["deleted_at"], name: "index_organizations_on_deleted_at"
     t.index ["slug"], name: "index_organizations_on_slug", unique: true
+  end
+
+  create_table "poll_comments", force: :cascade do |t|
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "deleted_at"
+    t.bigint "invitation_id", null: false
+    t.bigint "parent_id"
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["invitation_id"], name: "index_poll_comments_on_invitation_id"
+    t.index ["parent_id"], name: "index_poll_comments_on_parent_id"
+    t.index ["user_id"], name: "index_poll_comments_on_user_id"
+  end
+
+  create_table "poll_place_options", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "invitation_id", null: false
+    t.jsonb "place", null: false
+    t.bigint "proposed_by_id"
+    t.datetime "updated_at", null: false
+    t.index ["invitation_id"], name: "index_poll_place_options_on_invitation_id"
+    t.index ["proposed_by_id"], name: "index_poll_place_options_on_proposed_by_id"
+  end
+
+  create_table "poll_place_votes", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "poll_place_option_id", null: false
+    t.bigint "poll_voter_id", null: false
+    t.integer "rank", null: false
+    t.datetime "updated_at", null: false
+    t.index ["poll_place_option_id"], name: "index_poll_place_votes_on_poll_place_option_id"
+    t.index ["poll_voter_id", "poll_place_option_id"], name: "idx_on_poll_voter_id_poll_place_option_id_628437ab17", unique: true
+    t.index ["poll_voter_id", "rank"], name: "index_poll_place_votes_on_poll_voter_id_and_rank", unique: true
+    t.index ["poll_voter_id"], name: "index_poll_place_votes_on_poll_voter_id"
+  end
+
+  create_table "poll_time_options", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "invitation_id", null: false
+    t.bigint "proposed_by_id"
+    t.datetime "starts_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invitation_id", "starts_at"], name: "index_poll_time_options_on_invitation_id_and_starts_at", unique: true
+    t.index ["invitation_id"], name: "index_poll_time_options_on_invitation_id"
+    t.index ["proposed_by_id"], name: "index_poll_time_options_on_proposed_by_id"
+  end
+
+  create_table "poll_time_votes", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "poll_time_option_id", null: false
+    t.bigint "poll_voter_id", null: false
+    t.string "response", null: false
+    t.datetime "updated_at", null: false
+    t.index ["poll_time_option_id"], name: "index_poll_time_votes_on_poll_time_option_id"
+    t.index ["poll_voter_id", "poll_time_option_id"], name: "index_poll_time_votes_on_poll_voter_id_and_poll_time_option_id", unique: true
+    t.index ["poll_voter_id"], name: "index_poll_time_votes_on_poll_voter_id"
+  end
+
+  create_table "poll_voters", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "device_token"
+    t.string "email"
+    t.bigint "invitation_id", null: false
+    t.string "name", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id"
+    t.index ["invitation_id", "device_token"], name: "index_poll_voters_on_invitation_id_and_device_token", unique: true, where: "(device_token IS NOT NULL)"
+    t.index ["invitation_id", "user_id"], name: "index_poll_voters_on_invitation_id_and_user_id", unique: true, where: "(user_id IS NOT NULL)"
+    t.index ["invitation_id"], name: "index_poll_voters_on_invitation_id"
+    t.index ["user_id"], name: "index_poll_voters_on_user_id"
   end
 
   create_table "promo_code_redemptions", force: :cascade do |t|
@@ -641,6 +720,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
   add_foreign_key "organization_memberships", "organizations"
   add_foreign_key "organization_memberships", "users"
   add_foreign_key "organizations", "users", column: "created_by_id"
+  add_foreign_key "poll_comments", "invitations", on_delete: :cascade
+  add_foreign_key "poll_comments", "poll_comments", column: "parent_id", on_delete: :cascade
+  add_foreign_key "poll_comments", "users"
+  add_foreign_key "poll_place_options", "invitations", on_delete: :cascade
+  add_foreign_key "poll_place_options", "users", column: "proposed_by_id", on_delete: :nullify
+  add_foreign_key "poll_place_votes", "poll_place_options", on_delete: :cascade
+  add_foreign_key "poll_place_votes", "poll_voters", on_delete: :cascade
+  add_foreign_key "poll_time_options", "invitations", on_delete: :cascade
+  add_foreign_key "poll_time_options", "users", column: "proposed_by_id", on_delete: :nullify
+  add_foreign_key "poll_time_votes", "poll_time_options", on_delete: :cascade
+  add_foreign_key "poll_time_votes", "poll_voters", on_delete: :cascade
+  add_foreign_key "poll_voters", "invitations", on_delete: :cascade
+  add_foreign_key "poll_voters", "users"
   add_foreign_key "promo_code_redemptions", "promo_codes"
   add_foreign_key "promo_code_redemptions", "users"
   add_foreign_key "promo_codes", "users"
