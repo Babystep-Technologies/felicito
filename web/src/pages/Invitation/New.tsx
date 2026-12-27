@@ -84,7 +84,6 @@ const InvitationNew: React.FC = () => {
   const [slots, setSlots] = useState<SlotKey[]>([]);
   const [slotMinutes, setSlotMinutes] = useState(120);
   const [placeOptions, setPlaceOptions] = useState<InvitationPlace[]>([]);
-  const [requireLogin, setRequireLogin] = useState(false);
   const [hideResults, setHideResults] = useState(false);
   const isPoll = timePoll || placePoll;
 
@@ -116,7 +115,6 @@ const InvitationNew: React.FC = () => {
       ...(placePoll && { placeOptions: placeOptions.map(option => toPlaceInput(option)) }),
       ...(isPoll && {
         votingDeadline: deadline && zonedWallTimeToUtcISO(deadline, '23:59', eventTimezone),
-        requireLoginToVote: requireLogin,
         hideResultsUntilClosed: hideResults,
       }),
     };
@@ -509,10 +507,6 @@ const InvitationNew: React.FC = () => {
 
         {isPoll && (
           <div className="space-y-3">
-            <label className="flex items-center justify-between gap-3">
-              Require login to vote
-              <Switch checked={requireLogin} onCheckedChange={setRequireLogin} />
-            </label>
             <label className="flex items-center justify-between gap-3">
               Hide results until voting closes
               <Switch checked={hideResults} onCheckedChange={setHideResults} />

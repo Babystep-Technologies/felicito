@@ -28,7 +28,6 @@ module Mutations
       description: "Candidate places, in the host's order of preference."
     argument :slot_duration_minutes, Integer, required: false
     argument :voting_deadline, GraphQL::Types::ISO8601DateTime, required: false
-    argument :require_login_to_vote, Boolean, required: false
     argument :hide_results_until_closed, Boolean, required: false
 
     field :invitation, Types::InvitationType, null: true
@@ -54,7 +53,6 @@ module Mutations
       place_options: nil,
       slot_duration_minutes: nil,
       voting_deadline: nil,
-      require_login_to_vote: false,
       hide_results_until_closed: false
     )
       user = context[:current_user]
@@ -103,7 +101,6 @@ module Mutations
         time_poll: time_poll,
         place_poll: place_poll,
         voting_deadline: voting_deadline,
-        require_login_to_vote: require_login_to_vote || false,
         hide_results_until_closed: hide_results_until_closed || false
       )
       invitation.slot_duration_minutes = slot_duration_minutes if slot_duration_minutes

@@ -1,7 +1,6 @@
 /** The guest's side of a poll: times, places and their name on one page. */
 import React, { useEffect, useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
-import { Link } from 'react-router-dom';
 import { Toaster, toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -66,8 +65,7 @@ const PollVote: React.FC<Props> = ({
 
   if (!poll) return loading ? <LoadingScreen /> : null;
 
-  const needsLogin = poll.requireLoginToVote && !user;
-  const canVote = poll.open && !needsLogin;
+  const canVote = poll.open;
   const resultsHidden = poll.hideResultsUntilClosed && poll.open;
   // A part the host has already decided is shown with the known details, not voted on.
   const votingOnTime = poll.timePoll && !poll.timeConfirmed;
@@ -90,6 +88,10 @@ const PollVote: React.FC<Props> = ({
   const submit = async () => {
     if (!user && !name.trim()) {
       toast.error('Please enter your name');
+      return;
+    }
+    if (!user && !email.trim()) {
+      toast.error('Please enter your email');
       return;
     }
     try {
@@ -154,17 +156,6 @@ const PollVote: React.FC<Props> = ({
       </header>
 
       <KnownDetails {...known} />
-
-      {needsLogin && poll.open && (
-        <div className="space-y-2 rounded-xl border-2 border-ink bg-brand-yellow-soft p-4 text-[#1d1b2f]">
-          <p className="font-semibold">The host asks you to log in to vote.</p>
-          <Button asChild>
-            <Link to={`/sign_in?redirect=${encodeURIComponent(`/invitation/${externalId}`)}`}>
-              Log in to vote
-            </Link>
-          </Button>
-        </div>
-      )}
 
       {votingOnTime && (
         <section className="space-y-2">
@@ -273,9 +264,10 @@ const PollVote: React.FC<Props> = ({
                 onChange={e => setName(e.target.value)}
               />
               <Input
-                aria-label="Email (optional)"
+                aria-label="Your email"
                 type="email"
-                placeholder="Email (optional), to get the final details"
+                placeholder="Your email, to get the final details"
+                required
                 value={email}
                 onChange={e => setEmail(e.target.value)}
               />
