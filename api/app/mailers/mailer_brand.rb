@@ -101,6 +101,6 @@ class MailerBrand
     base = AppConfig.frontend_url
     return nil if base.blank?
 
-    "#{base}/email/wordmark.png?v=#{MailerHelper::ASSET_VERSION}"
+    "#{base}/email/wordmark.gif?v=#{MailerHelper::ASSET_VERSION}"
   end
 end

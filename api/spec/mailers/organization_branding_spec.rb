@@ -5,7 +5,7 @@ require 'rails_helper'
 # as importantly, what it must never reach.
 RSpec.describe 'organization branding', type: :mailer do
   let(:frontend_url) { 'https://example.com' }
-  let(:felicito_logo_url) { "#{frontend_url}/email/wordmark.png?v=#{MailerHelper::ASSET_VERSION}" }
+  let(:felicito_logo_url) { "#{frontend_url}/email/wordmark.gif?v=#{MailerHelper::ASSET_VERSION}" }
 
   let(:owner) { create(:user) }
   let(:organization) do

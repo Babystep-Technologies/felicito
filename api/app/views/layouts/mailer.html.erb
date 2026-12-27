@@ -121,7 +121,7 @@
             <tr>
               <td align="center" style="background-color: <%= MailerHelper::INK %>; padding: 6px 16px 28px 16px; color: <%= MailerHelper::PAPER %>; font-size: 12px;">
                 <% unless @brand.organization_logo? %>
-                  <img src="<%= email_asset_url("wordmark-light.png") %>" alt="Felicito" width="104" style="display: block; width: 104px; height: auto; margin: 0 auto 10px auto;" />
+                  <img src="<%= email_asset_url("wordmark-light.gif") %>" alt="Felicito" width="104" style="display: block; width: 104px; height: auto; margin: 0 auto 10px auto;" />
                 <% end %>
                 <div class="footer"><%= @brand.footer_text %></div>
               </td>

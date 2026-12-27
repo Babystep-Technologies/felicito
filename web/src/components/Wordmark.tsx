@@ -11,7 +11,8 @@ import type { SVGProps } from 'react';
  * can be overridden with `--wordmark-letters`.
  *
  * Keep the paths in sync with `public/font-logo.svg` (still used where an <img> is
- * required, e.g. emails and the brand preview, where the sparkle stays black).
+ * required, e.g. the brand preview, where the sparkle stays black) and with the animated
+ * `public/email/wordmark*.gif`, which are rendered from these paths.
  */
 interface WordmarkProps extends SVGProps<SVGSVGElement> {
   animateSparkle?: boolean;
