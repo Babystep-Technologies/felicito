@@ -27,9 +27,8 @@ class Mutations::CreateInvitation
       place_options: T.nilable(T::Array[::Types::InvitationPlaceInputType]),
       slot_duration_minutes: T.nilable(::Integer),
       voting_deadline: T.nilable(::Time),
-      require_login_to_vote: T.nilable(T::Boolean),
       hide_results_until_closed: T.nilable(T::Boolean)
     ).returns(T.untyped)
   end
-  def resolve(title:, event_date: T.unsafe(nil), event_time: T.unsafe(nil), description: T.unsafe(nil), location: T.unsafe(nil), place: T.unsafe(nil), event_timezone: T.unsafe(nil), rsvp_deadline: T.unsafe(nil), cover_image_file: T.unsafe(nil), cover_image_url: T.unsafe(nil), max_additional_guests: T.unsafe(nil), attire: T.unsafe(nil), custom_instructions: T.unsafe(nil), slug: T.unsafe(nil), organization_id: T.unsafe(nil), time_options: T.unsafe(nil), place_options: T.unsafe(nil), slot_duration_minutes: T.unsafe(nil), voting_deadline: T.unsafe(nil), require_login_to_vote: T.unsafe(nil), hide_results_until_closed: T.unsafe(nil)); end
+  def resolve(title:, event_date: T.unsafe(nil), event_time: T.unsafe(nil), description: T.unsafe(nil), location: T.unsafe(nil), place: T.unsafe(nil), event_timezone: T.unsafe(nil), rsvp_deadline: T.unsafe(nil), cover_image_file: T.unsafe(nil), cover_image_url: T.unsafe(nil), max_additional_guests: T.unsafe(nil), attire: T.unsafe(nil), custom_instructions: T.unsafe(nil), slug: T.unsafe(nil), organization_id: T.unsafe(nil), time_options: T.unsafe(nil), place_options: T.unsafe(nil), slot_duration_minutes: T.unsafe(nil), voting_deadline: T.unsafe(nil), hide_results_until_closed: T.unsafe(nil)); end
 end

@@ -35,6 +35,7 @@ RSpec.describe "invitation polls", type: :request do
         castPollBallot(input: $input) { voterToken errors }
       }
     GRAPHQL
+    input = { email: "guest@example.com", **input } unless user
     variables = { input: { externalId: invitation.external_id, **input } }
     exec("CastPollBallot", query, variables, user:).dig("data", "castPollBallot")
   end
@@ -99,10 +100,40 @@ RSpec.describe "invitation polls", type: :request do
       expect(vote(invitation, timeAnswers: yes_to(invitation))["errors"]).to include("Name can't be blank")
     end
 
-    it "refuses anonymous votes when login is required" do
-      invitation.update!(require_login_to_vote: true)
+    it "requires an email from guests, but no account" do
+      expect(vote(invitation, name: "Sam", email: nil)["errors"])
+        .to eq([ "Enter your email so we can send you the result" ])
+      expect(vote(invitation, name: "Sam", email: "sam@example.com")["errors"]).to be_empty
+    end
 
-      expect(vote(invitation, name: "Sam")["errors"]).to eq([ "Log in to vote" ])
+    it "emails the voter and the host about a new or changed vote, not a repeat" do
+      token = nil
+      expect { token = vote(invitation, name: "Sam", timeAnswers: yes_to(invitation))["voterToken"] }
+        .to have_enqueued_mail(RsvpMailer, :poll_vote_receipt).once
+        .and have_enqueued_mail(RsvpMailer, :poll_vote_notification).once
+
+      expect { vote(invitation, voterToken: token, timeAnswers: yes_to(invitation)) }.not_to have_enqueued_mail
+
+      expect { vote(invitation, voterToken: token, timeAnswers: []) }
+        .to have_enqueued_mail(RsvpMailer, :poll_vote_notification).once
+    end
+
+    it "does not notify the host about their own vote" do
+      expect { vote(invitation, user: host, timeAnswers: yes_to(invitation)) }
+        .not_to have_enqueued_mail(RsvpMailer, :poll_vote_notification)
+    end
+
+    it "renders both vote emails with the picks" do
+      vote(invitation, name: "Sam", email: "sam@example.com", timeAnswers: yes_to(invitation),
+                       placeRanking: invitation.poll_place_option_ids.map(&:to_s))
+      voter = invitation.poll_voters.find_by!(name: "Sam")
+
+      receipt = RsvpMailer.poll_vote_receipt(voter)
+      notification = RsvpMailer.poll_vote_notification(voter)
+
+      expect(receipt.to).to eq([ "sam@example.com" ])
+      expect(notification.to).to eq([ host.email ])
+      [ receipt, notification ].each { |mail| expect(mail.body.encoded).to include("Park", "Yes") }
     end
 
     it "refuses votes once the deadline passes" do
@@ -172,13 +203,13 @@ RSpec.describe "invitation polls", type: :request do
       expect(invitation.leading_place_option).to eq(venues[1])
     end
 
-    it "turns the poll into an invitation and emails voters who left an address" do
+    it "turns the poll into an invitation and emails each guest voter" do
       vote(invitation, name: "Sam", email: "sam@example.com", timeAnswers: yes_to(invitation))
       vote(invitation, name: "Lee")
 
       expect do
         @data = confirm(user: host, timeOptionId: slots[0].id.to_s, placeOptionId: venues[0].id.to_s)
-      end.to have_enqueued_mail(RsvpMailer, :poll_confirmed).once
+      end.to have_enqueued_mail(RsvpMailer, :poll_confirmed).twice
 
       expect(@data).to eq("errors" => [], "invitation" => { "state" => "confirmed", "location" => "Park" })
       expect(invitation.reload.event_date).to eq(slots[0].starts_at.to_date)
@@ -201,7 +232,7 @@ RSpec.describe "invitation polls", type: :request do
       expect(invitation.event_date).to eq(slots[0].starts_at.to_date)
       expect(vote(invitation, name: "Lee", placeRanking: [ venues[1].id.to_s ])["errors"]).to be_empty
 
-      expect { confirm(user: host, placeOptionId: venues[1].id.to_s) }.to have_enqueued_mail(RsvpMailer, :poll_confirmed).once
+      expect { confirm(user: host, placeOptionId: venues[1].id.to_s) }.to have_enqueued_mail(RsvpMailer, :poll_confirmed).twice
       expect(invitation.reload).to have_attributes(state: "confirmed", location: "Bar")
     end
 

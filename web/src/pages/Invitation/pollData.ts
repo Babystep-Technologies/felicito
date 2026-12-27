@@ -37,7 +37,6 @@ export interface Poll {
   timeConfirmed: boolean;
   placeConfirmed: boolean;
   votingDeadline: string | null;
-  requireLoginToVote: boolean;
   hideResultsUntilClosed: boolean;
   slotDurationMinutes: number;
   voterCount: number;
@@ -64,7 +63,6 @@ export const GET_INVITATION_POLL = gql`
         timeConfirmed
         placeConfirmed
         votingDeadline
-        requireLoginToVote
         hideResultsUntilClosed
         slotDurationMinutes
         voterCount

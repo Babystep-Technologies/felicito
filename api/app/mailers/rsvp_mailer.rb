@@ -57,6 +57,24 @@ class RsvpMailer < ApplicationMailer
     )
   end
 
+  # The voter's own copy of what they picked.
+  def poll_vote_receipt(voter)
+    prepare_poll_vote(voter)
+    @invitation_url = "#{Rails.application.credentials.dig(:frontend_url)}/invitation/#{@invitation.external_id}"
+
+    mail(to: voter.email, subject: "Your vote for #{@invitation.title} is in", **brand_reply_to)
+  end
+
+  # Tells the host who voted and what they picked.
+  def poll_vote_notification(voter, is_update: false)
+    prepare_poll_vote(voter)
+    @is_update = is_update
+    @invitation_url = "#{Rails.application.credentials.dig(:frontend_url)}/invitation/#{@invitation.external_id}"
+
+    action = is_update ? "changed their vote" : "voted"
+    mail(to: @invitation.user.email, subject: "#{voter.name} #{action} on #{@invitation.title}", **brand_reply_to)
+  end
+
   # Sent once to each voter who left an email, when the host confirms a poll (#348).
   def poll_confirmed(invitation, voter_name, voter_email)
     @invitation = invitation
@@ -91,6 +109,24 @@ class RsvpMailer < ApplicationMailer
   end
 
   private
+
+  def prepare_poll_vote(voter)
+    @voter = voter
+    @invitation = voter.invitation
+    set_organization_brand(@invitation.owning_organization)
+
+    zone = @invitation.event_timezone.presence || "UTC"
+    times = voter.poll_time_votes.includes(:poll_time_option).sort_by { |vote| vote.poll_time_option.starts_at }
+    time_rows = times.map do |vote|
+      starts_at = vote.poll_time_option.starts_at.in_time_zone(zone)
+      [ starts_at.strftime("%a, %b %-d at %-l:%M %p %Z"), vote.response == "yes" ? "Yes" : "If need be" ]
+    end
+    place_rows = voter.poll_place_votes.includes(:poll_place_option).sort_by(&:rank).map do |vote|
+      place = vote.poll_place_option.place
+      [ "Place choice #{vote.rank}", place["name"].presence || place["address"] ]
+    end
+    @choices = time_rows + place_rows
+  end
 
   def generate_calendar_links(invitation)
     event_datetime = DateTime.parse("#{invitation.event_date} #{invitation.event_time}")

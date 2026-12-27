@@ -3,11 +3,11 @@
 
 module Mutations
   # A voter's whole ballot: it replaces whatever they answered before. Public, because guests
-  # vote without an account unless the host requires login.
+  # vote without an account: a name and an email are enough.
   class CastPollBallot < BaseMutation
     argument :external_id, String, required: true
     argument :name, String, required: false, description: "Required for guests."
-    argument :email, String, required: false
+    argument :email, String, required: false, description: "Required for guests."
     argument :voter_token, String, required: false, description: "A returning guest's token."
     argument :time_answers, [ Types::PollTimeAnswerInputType ], required: false
     argument :place_ranking, [ ID ], required: false, description: "Place option ids, first choice first."
@@ -22,7 +22,6 @@ module Mutations
       return failure("Voting is closed") if invitation.locked || !invitation.voting_open?
 
       user = context[:current_user]
-      return failure("Log in to vote") if invitation.require_login_to_vote && !user
 
       answers = time_answers.to_a.to_h { |answer| [ answer[:option_id].to_i, answer[:response] ] }
       ranking = place_ranking.to_a.map(&:to_i).uniq
@@ -38,13 +37,17 @@ module Mutations
       voter = find_voter(invitation, user, voter_token)
       voter.name = name.presence || voter.name.presence || user&.name.presence
       voter.email = email.presence || voter.email || user&.email
+      return failure("Enter your email so we can send you the result") if voter.email.blank?
 
+      before = (snapshot(voter) if voter.persisted?)
       ApplicationRecord.transaction do
         voter.save!
         # Votes on a decided part are kept as they were.
         replace_answers(voter, answers) unless time_answers.nil? || invitation.time_confirmed?
         replace_ranking(voter, ranking) unless place_ranking.nil? || invitation.place_confirmed?
       end
+
+      notify(invitation, voter.reload, is_update: before.present?) if before != snapshot(voter)
 
       { invitation: invitation.reload, voter_token: voter.device_token, errors: [] }
     rescue ActiveRecord::RecordInvalid => e
@@ -64,6 +67,21 @@ module Mutations
       voter = invitation.poll_voters.find_by(user_id: user.id) || guest || invitation.poll_voters.build
       voter.user = user
       voter
+    end
+
+    def snapshot(voter)
+      [
+        voter.name,
+        voter.email,
+        voter.poll_time_votes.reload.map { |vote| [ vote.poll_time_option_id, vote.response ] }.sort,
+        voter.poll_place_votes.reload.map { |vote| [ vote.rank, vote.poll_place_option_id ] }.sort
+      ]
+    end
+
+    # Sent for a new or changed ballot, not for saving the same one again.
+    def notify(invitation, voter, is_update:)
+      RsvpMailer.poll_vote_receipt(voter).deliver_later
+      RsvpMailer.poll_vote_notification(voter, is_update: is_update).deliver_later unless voter.user_id == invitation.user_id
     end
 
     def replace_answers(voter, answers)

@@ -1,0 +1,13 @@
+<%= email_hero :gentle %>
+<%= email_body do %>
+  <%= email_eyebrow "Vote saved" %>
+  <%= email_heading "Your vote for #{@invitation.title} is in" %>
+  <p>Hey <%= @voter.name %>! Here's what you picked. We'll email you once the host confirms the plan.</p>
+  <% if @choices.any? %>
+    <%= email_details(@choices) %>
+  <% else %>
+    <p>You didn't mark any options as working for you.</p>
+  <% end %>
+  <p>To change your vote before voting closes, open the poll on the same device you voted from.</p>
+  <%= email_button "View poll", @invitation_url %>
+<% end %>

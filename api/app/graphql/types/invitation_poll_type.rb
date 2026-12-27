@@ -10,7 +10,6 @@ module Types
     field :place_confirmed, Boolean, null: false, method: :place_confirmed?
     field :voting_deadline, GraphQL::Types::ISO8601DateTime, null: true
     field :closed_at, GraphQL::Types::ISO8601DateTime, null: true
-    field :require_login_to_vote, Boolean, null: false
     field :hide_results_until_closed, Boolean, null: false
     field :slot_duration_minutes, Integer, null: false
     field :voter_count, Integer, null: false
