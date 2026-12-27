@@ -46,6 +46,14 @@ class Invitation < ApplicationRecord
     [ local.to_date, local.strftime("%H:%M") ]
   end
 
+  # The host confirms time and place separately; each polled part stays open until then.
+  def time_to_confirm? = polling? && time_poll && event_date.nil?
+  def place_to_confirm? = polling? && place_poll && location.blank?
+  def time_confirmed? = time_poll && event_date.present?
+  def place_confirmed? = place_poll && location.present?
+
+  after_commit :schedule_poll_close, if: :saved_change_to_voting_deadline?
+
   def voting_open?
     deadline = voting_deadline
     polling? && closed_at.nil? && (deadline.nil? || deadline.future?)
@@ -146,6 +154,11 @@ class Invitation < ApplicationRecord
   end
 
   private
+
+  def schedule_poll_close
+    deadline = voting_deadline
+    ClosePollJob.set(wait_until: deadline).perform_later(id) if polling? && deadline
+  end
 
   def fetch_place_image
     website = place.is_a?(Hash) ? place["website"] : nil

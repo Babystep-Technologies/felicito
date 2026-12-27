@@ -47,7 +47,8 @@ interface Props {
   externalId: string;
   title: string;
   onViewAsGuest: () => void;
-  onConfirmed: () => void;
+  /** `final` once nothing is left to decide and the poll is now an invitation. */
+  onConfirmed: (final: boolean) => void;
   known: Known;
 }
 
@@ -65,6 +66,9 @@ const PollHost: React.FC<Props> = ({ externalId, title, onViewAsGuest, onConfirm
 
   if (!poll) return loading ? <LoadingScreen /> : null;
 
+  const timeOpen = poll.timePoll && !poll.timeConfirmed;
+  const placeOpen = poll.placePoll && !poll.placeConfirmed;
+  const bothOpen = timeOpen && placeOpen;
   const timeId = timeChoice ?? poll.timeOptions.find(o => o.leading)?.id ?? null;
   const placeId = placeChoice ?? poll.placeOptions.find(o => o.leading)?.id ?? null;
   const topScore = Math.max(1, ...poll.timeOptions.map(o => o.score ?? 0));
@@ -89,19 +93,26 @@ const PollHost: React.FC<Props> = ({ externalId, title, onViewAsGuest, onConfirm
     }
   };
 
-  const confirm = async () => {
+  const confirm = async (timeOptionId: string | null, placeOptionId: string | null) => {
     try {
       const { data: result } = await confirmPoll({
         variables: {
-          input: {
-            externalId,
-            timeOptionId: poll.timePoll ? timeId : null,
-            placeOptionId: poll.placePoll ? placeId : null,
-          },
+          input: { externalId, timeOptionId, placeOptionId },
         },
       });
       if (result.confirmPoll.errors.length > 0) toast.error(result.confirmPoll.errors.join(', '));
-      else onConfirmed();
+      else {
+        const final = result.confirmPoll.invitation.state === 'confirmed';
+        if (!final) {
+          await refetch();
+          toast.success(
+            timeOptionId
+              ? 'Time confirmed. Voting continues on the place.'
+              : 'Place confirmed. Voting continues on the time.'
+          );
+        }
+        onConfirmed(final);
+      }
     } catch {
       toast.error('Could not confirm. Please try again.');
     }
@@ -151,7 +162,7 @@ const PollHost: React.FC<Props> = ({ externalId, title, onViewAsGuest, onConfirm
         )}
       </div>
 
-      {poll.timePoll && (
+      {timeOpen && (
         <section className="space-y-2">
           <h2 className="text-xl">Time</h2>
           {poll.timeOptions.map(option => (
@@ -164,10 +175,19 @@ const PollHost: React.FC<Props> = ({ externalId, title, onViewAsGuest, onConfirm
               share={(option.score ?? 0) / topScore}
             />
           ))}
+          {bothOpen && (
+            <Button
+              variant="outline"
+              onClick={() => confirm(timeId, null)}
+              disabled={confirming || !timeId}
+            >
+              Confirm time only
+            </Button>
+          )}
         </section>
       )}
 
-      {poll.placePoll && (
+      {placeOpen && (
         <section className="space-y-2">
           <h2 className="text-xl">Place</h2>
           {poll.placeOptions.map(option => (
@@ -180,10 +200,25 @@ const PollHost: React.FC<Props> = ({ externalId, title, onViewAsGuest, onConfirm
               share={(option.points ?? 0) / topPoints}
             />
           ))}
+          {bothOpen && (
+            <Button
+              variant="outline"
+              onClick={() => confirm(null, placeId)}
+              disabled={confirming || !placeId}
+            >
+              Confirm place only
+            </Button>
+          )}
         </section>
       )}
 
-      <Button size="lg" tone="green" className="w-full" onClick={confirm} disabled={confirming}>
+      <Button
+        size="lg"
+        tone="green"
+        className="w-full"
+        onClick={() => confirm(timeOpen ? timeId : null, placeOpen ? placeId : null)}
+        disabled={confirming}
+      >
         {confirming ? 'Confirming…' : 'Confirm & send invite'}
       </Button>
       <p className="text-sm text-muted-foreground">

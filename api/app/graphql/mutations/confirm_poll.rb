@@ -2,11 +2,12 @@
 # frozen_string_literal: true
 
 module Mutations
-  # The host picks the winners, and the same link becomes the ordinary invitation (#348).
+  # The host picks the winners (#348). Time and place can be confirmed one at a time; once nothing
+  # is left to decide, the same link becomes the ordinary invitation.
   class ConfirmPoll < BaseMutation
     argument :external_id, String, required: true
-    argument :time_option_id, ID, required: false, description: "Required when the time was polled."
-    argument :place_option_id, ID, required: false, description: "Required when the place was polled."
+    argument :time_option_id, ID, required: false, description: "Omit to leave the time open."
+    argument :place_option_id, ID, required: false, description: "Omit to leave the place open."
 
     field :invitation, Types::InvitationType, null: true
     field :errors, [ String ], null: false
@@ -26,24 +27,31 @@ module Mutations
       end
       return failure(error) if error
 
-      invitation.poll_voters.where.not(email: nil).find_each do |voter|
-        next if voter.user_id == invitation.user_id
-
-        RsvpMailer.poll_confirmed(invitation, voter.name, voter.email).deliver_later
-      end
+      email_voters(invitation) unless invitation.polling?
 
       { invitation: invitation, errors: [] }
     end
 
     private
 
-    # Returns an error message, or nil once the invitation is confirmed.
+    def email_voters(invitation)
+      invitation.poll_voters.where.not(email: nil).find_each do |voter|
+        next if voter.user_id == invitation.user_id
+
+        RsvpMailer.poll_confirmed(invitation, voter.name, voter.email).deliver_later
+      end
+    end
+
+    # Returns an error message, or nil once the chosen parts are confirmed.
     def confirm(invitation, time_option_id, place_option_id)
       return "This poll is already confirmed" unless invitation.polling?
+      return "Choose a time or a place" if time_option_id.blank? && place_option_id.blank?
 
-      changes = { state: "confirmed", closed_at: invitation.closed_at || Time.current }
+      changes = {}
 
-      if invitation.time_poll
+      if time_option_id.present?
+        return "The time is already decided" unless invitation.time_to_confirm?
+
         option = invitation.poll_time_options.find_by(id: time_option_id)
         return "Choose a time" unless option
         return "That time has already passed" if option.starts_at.past?
@@ -51,7 +59,9 @@ module Mutations
         changes[:event_date], changes[:event_time] = invitation.local_date_and_time(option.starts_at)
       end
 
-      if invitation.place_poll
+      if place_option_id.present?
+        return "The place is already decided" unless invitation.place_to_confirm?
+
         option = invitation.poll_place_options.find_by(id: place_option_id)
         return "Choose a place" unless option
 
@@ -59,7 +69,11 @@ module Mutations
         changes[:location] = location_for(option.place)
       end
 
-      invitation.update!(changes)
+      invitation.assign_attributes(changes)
+      unless invitation.time_to_confirm? || invitation.place_to_confirm?
+        invitation.assign_attributes(state: "confirmed", closed_at: invitation.closed_at || Time.current)
+      end
+      invitation.save!
       nil
     end
 

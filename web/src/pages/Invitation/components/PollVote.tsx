@@ -69,6 +69,9 @@ const PollVote: React.FC<Props> = ({
   const needsLogin = poll.requireLoginToVote && !user;
   const canVote = poll.open && !needsLogin;
   const resultsHidden = poll.hideResultsUntilClosed && poll.open;
+  // A part the host has already decided is shown with the known details, not voted on.
+  const votingOnTime = poll.timePoll && !poll.timeConfirmed;
+  const votingOnPlace = poll.placePoll && !poll.placeConfirmed;
 
   const cycle = (id: string) =>
     setAnswers(current => {
@@ -97,19 +100,21 @@ const PollVote: React.FC<Props> = ({
             name: name.trim() || null,
             email: email.trim() || null,
             voterToken: token,
-            ...(poll.timePoll && {
+            ...(votingOnTime && {
               timeAnswers: Object.entries(answers).map(([optionId, response]) => ({
                 optionId,
                 response,
               })),
             }),
-            ...(poll.placePoll && { placeRanking: ranking }),
+            ...(votingOnPlace && { placeRanking: ranking }),
           },
         },
       });
       const { errors, voterToken } = result.castPollBallot;
       if (errors.length > 0) {
         toast.error(errors.join(', '));
+        // The poll may have moved on (part of it decided, or closed) since this page loaded.
+        await refetch();
         return;
       }
       if (voterToken) {
@@ -161,7 +166,7 @@ const PollVote: React.FC<Props> = ({
         </div>
       )}
 
-      {poll.timePoll && (
+      {votingOnTime && (
         <section className="space-y-2">
           <h2 className="text-xl">When works?</h2>
           {poll.timeOptions.map(option => {
@@ -202,7 +207,7 @@ const PollVote: React.FC<Props> = ({
         </section>
       )}
 
-      {poll.placePoll && (
+      {votingOnPlace && (
         <section className="space-y-2">
           <h2 className="text-xl">Where? Tap in order of preference</h2>
           {poll.placeOptions.map(option => {

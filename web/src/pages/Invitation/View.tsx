@@ -244,10 +244,10 @@ const InvitationView: React.FC = () => {
         title={invitation.title}
         onViewAsGuest={() => setViewAsGuest(true)}
         known={invitation}
-        onConfirmed={async () => {
+        onConfirmed={async final => {
           setViewAsGuest(false);
           await refetch();
-          setJustConfirmed(true);
+          if (final) setJustConfirmed(true);
         }}
       />
     ) : (
