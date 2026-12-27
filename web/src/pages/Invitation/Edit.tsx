@@ -55,6 +55,8 @@ const GET_INVITATION = gql`
       poll {
         timePoll
         placePoll
+        timeConfirmed
+        placeConfirmed
       }
       eventDate
       eventTime
@@ -234,8 +236,10 @@ const InvitationEdit: React.FC = () => {
 
   // While guests are voting, the polled time or place is theirs to decide, not editable here.
   const polling = data?.invitation?.state === 'polling';
-  const timePolled = polling && data.invitation.poll?.timePoll;
-  const placePolled = polling && data.invitation.poll?.placePoll;
+  const timePolled =
+    polling && data.invitation.poll?.timePoll && !data.invitation.poll.timeConfirmed;
+  const placePolled =
+    polling && data.invitation.poll?.placePoll && !data.invitation.poll.placeConfirmed;
 
   const handleSave = async () => {
     if (!id) return;

@@ -22,7 +22,7 @@ module Types
 
     def chosen
       invitation = object.invitation
-      !invitation.polling? && invitation.local_date_and_time(object.starts_at) == [ invitation.event_date, invitation.event_time ]
+      invitation.time_confirmed? && invitation.local_date_and_time(object.starts_at) == [ invitation.event_date, invitation.event_time ]
     end
 
     def suggested_by = object.proposed_by&.name

@@ -40,6 +40,10 @@ module Mutations
         attributes[:event_time] = formatted_time
       end
 
+      # What guests are still voting on is decided through confirmPoll, not by editing.
+      attributes.except!(:event_date, :event_time) if invitation.time_to_confirm?
+      attributes.except!(:location, :place) if invitation.place_to_confirm?
+
       # Handle cover image update
       if attributes[:cover_image_file].present? && attributes[:cover_image_file].respond_to?(:to_io)
         invitation.cover_image.attach(io: attributes[:cover_image_file].to_io, filename: attributes[:cover_image_file].original_filename)

@@ -6,6 +6,8 @@ module Types
     field :open, Boolean, null: false
     field :time_poll, Boolean, null: false
     field :place_poll, Boolean, null: false
+    field :time_confirmed, Boolean, null: false, method: :time_confirmed?
+    field :place_confirmed, Boolean, null: false, method: :place_confirmed?
     field :voting_deadline, GraphQL::Types::ISO8601DateTime, null: true
     field :closed_at, GraphQL::Types::ISO8601DateTime, null: true
     field :require_login_to_vote, Boolean, null: false

@@ -17,7 +17,11 @@ module Types
     def points = (object.points(context[:poll_place_option_count]) if context[:poll_results_visible])
     def first_choice_count = (object.first_choice_count if context[:poll_results_visible])
     def leading = context[:poll_results_visible] && object.id == context[:poll_leading_place_id]
-    def chosen = !object.invitation.polling? && object.invitation.place == object.place
+    # The venue image is fetched after confirming, so it is left out of the comparison.
+    def chosen
+      invitation = object.invitation
+      invitation.place_confirmed? && invitation.place&.except("image_url") == object.place
+    end
 
     def suggested_by = object.proposed_by&.name
 

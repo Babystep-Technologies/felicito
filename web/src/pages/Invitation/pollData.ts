@@ -34,6 +34,8 @@ export interface Poll {
   open: boolean;
   timePoll: boolean;
   placePoll: boolean;
+  timeConfirmed: boolean;
+  placeConfirmed: boolean;
   votingDeadline: string | null;
   requireLoginToVote: boolean;
   hideResultsUntilClosed: boolean;
@@ -59,6 +61,8 @@ export const GET_INVITATION_POLL = gql`
         open
         timePoll
         placePoll
+        timeConfirmed
+        placeConfirmed
         votingDeadline
         requireLoginToVote
         hideResultsUntilClosed
@@ -127,6 +131,10 @@ export const CLOSE_POLL = gql`
 export const CONFIRM_POLL = gql`
   mutation ConfirmPoll($input: ConfirmPollInput!) {
     confirmPoll(input: $input) {
+      # No id on purpose: the page refetches, rather than showing a half-updated invitation.
+      invitation {
+        state
+      }
       errors
     }
   }

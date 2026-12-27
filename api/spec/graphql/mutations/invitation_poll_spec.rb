@@ -193,9 +193,37 @@ RSpec.describe "invitation polls", type: :request do
       expect(data.dig("invitation", "location")).to eq("Park, 1 Main St")
     end
 
-    it "needs both a time and a place" do
-      expect(confirm(user: host, timeOptionId: slots[0].id.to_s)["errors"]).to eq([ "Choose a place" ])
-      expect(invitation.reload.event_date).to be_nil
+    it "confirms the time while the place is still polling, then the place" do
+      vote(invitation, name: "Sam", email: "sam@example.com", timeAnswers: yes_to(invitation))
+
+      expect { confirm(user: host, timeOptionId: slots[0].id.to_s) }.not_to have_enqueued_mail
+      expect(invitation.reload).to have_attributes(state: "polling", location: nil, closed_at: nil)
+      expect(invitation.event_date).to eq(slots[0].starts_at.to_date)
+      expect(vote(invitation, name: "Lee", placeRanking: [ venues[1].id.to_s ])["errors"]).to be_empty
+
+      expect { confirm(user: host, placeOptionId: venues[1].id.to_s) }.to have_enqueued_mail(RsvpMailer, :poll_confirmed).once
+      expect(invitation.reload).to have_attributes(state: "confirmed", location: "Bar")
+    end
+
+    it "confirms the place first" do
+      confirm(user: host, placeOptionId: venues[0].id.to_s)
+
+      expect(invitation.reload).to have_attributes(state: "polling", location: "Park", event_date: nil)
+    end
+
+    it "refuses to change a decided part, or take votes on it" do
+      token = vote(invitation, name: "Sam", timeAnswers: yes_to(invitation))["voterToken"]
+      confirm(user: host, timeOptionId: slots[0].id.to_s)
+
+      expect(confirm(user: host, timeOptionId: slots[1].id.to_s)["errors"]).to eq([ "The time is already decided" ])
+      expect(vote(invitation, voterToken: token, timeAnswers: yes_to(invitation))["errors"].first)
+        .to start_with("The host has already decided")
+      vote(invitation, voterToken: token, timeAnswers: [])
+      expect(PollTimeVote.count).to eq(1)
+    end
+
+    it "needs something to confirm" do
+      expect(confirm(user: host)["errors"]).to eq([ "Choose a time or a place" ])
     end
 
     it "is for the host only" do
@@ -223,6 +251,34 @@ RSpec.describe "invitation polls", type: :request do
     exec("ConfirmPoll", query, { input: }, user: host)
 
     expect(invitation.reload).to have_attributes(state: "confirmed", event_date: date, event_time: "18:00", location: "Park")
+  end
+
+  describe "closing at the deadline" do
+    include ActiveSupport::Testing::TimeHelpers
+
+    let(:deadline) { 2.days.from_now.change(usec: 0) }
+
+    it "schedules a job that closes the poll without confirming anything" do
+      invitation = nil
+      expect { invitation = poll_invitation(votingDeadline: deadline.iso8601) }
+        .to have_enqueued_job(ClosePollJob).at(deadline)
+
+      travel_to(deadline + 1.second) { ClosePollJob.perform_now(invitation.id) }
+
+      expect(invitation.reload).to have_attributes(state: "polling", closed_at: deadline, event_date: nil)
+    end
+
+    it "does nothing before the deadline" do
+      invitation = poll_invitation(votingDeadline: deadline.iso8601)
+
+      ClosePollJob.perform_now(invitation.id)
+
+      expect(invitation.reload.closed_at).to be_nil
+    end
+
+    it "schedules nothing without a deadline" do
+      expect { poll_invitation }.not_to have_enqueued_job(ClosePollJob)
+    end
   end
 
   it "takes no RSVPs while polling" do

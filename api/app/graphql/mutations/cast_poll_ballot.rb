@@ -31,14 +31,19 @@ module Mutations
         return failure("That option is no longer part of this poll")
       end
 
+      if (answers.any? && invitation.time_confirmed?) || (ranking.any? && invitation.place_confirmed?)
+        return failure("The host has already decided part of this poll. Reload to vote on the rest.")
+      end
+
       voter = find_voter(invitation, user, voter_token)
       voter.name = name.presence || voter.name.presence || user&.name.presence
       voter.email = email.presence || voter.email || user&.email
 
       ApplicationRecord.transaction do
         voter.save!
-        replace_answers(voter, answers) unless time_answers.nil?
-        replace_ranking(voter, ranking) unless place_ranking.nil?
+        # Votes on a decided part are kept as they were.
+        replace_answers(voter, answers) unless time_answers.nil? || invitation.time_confirmed?
+        replace_ranking(voter, ranking) unless place_ranking.nil? || invitation.place_confirmed?
       end
 
       { invitation: invitation.reload, voter_token: voter.device_token, errors: [] }
