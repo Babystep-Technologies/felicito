@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { gql, useMutation } from '@apollo/client';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -26,6 +26,7 @@ import {
   Star,
 } from 'lucide-react';
 import { Toaster, toast } from 'sonner';
+import { useAuth } from '@/contexts/AuthContext';
 import { getWishListReservationTokenKey } from '@/lib/utils';
 import {
   contributionKindMeta,
@@ -52,6 +53,12 @@ const ReserveDialog: React.FC<{
   const [email, setEmail] = useState('');
   const [alreadyBought, setAlreadyBought] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const { user } = useAuth();
+
+  // Claims are matched to an account by email alone, so start from the signed-in one.
+  useEffect(() => {
+    if (open && user?.email) setEmail(current => current || user.email);
+  }, [open, user?.email]);
 
   const handleConfirm = async () => {
     if (!name.trim() || !email.trim()) {
