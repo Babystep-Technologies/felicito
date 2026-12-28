@@ -1,0 +1,48 @@
+<% if @campaign.preview_text.present? %>
+  <tr><td style="display: none; max-height: 0; overflow: hidden; mso-hide: all;"><%= personalize(@campaign.preview_text) %></td></tr>
+<% end %>
+<tr>
+  <td class="card-body" style="padding: 4px 8px;">
+    <% @campaign.blocks.each do |block| %>
+      <% case block["type"] %>
+      <% when "heading" %>
+        <h1 class="headline"><%= personalize(block["text"]) %></h1>
+      <% when "text" %>
+        <%= simple_format(personalize(block["text"])) %>
+      <% when "image" %>
+        <% if block["url"].present? %>
+          <% picture = image_tag(block["url"], alt: block["alt"].to_s, width: 560, style: "display: block; width: 100%; max-width: 560px; height: auto; border-radius: 16px;") %>
+          <div style="margin: 0 0 20px 0;"><%= block["href"].present? ? link_to(picture, block["href"]) : picture %></div>
+        <% end %>
+      <% when "button" %>
+        <% if block["label"].present? && block["url"].present? %>
+          <%= email_button(block["label"], block["url"]) %>
+        <% end %>
+      <% when "promo_code" %>
+        <% if block["code"].present? %>
+          <%= email_code(block["code"].upcase, size: 22) %>
+          <% if block["caption"].present? %>
+            <%= email_fine_print(personalize(block["caption"])) %>
+          <% end %>
+        <% end %>
+      <% when "video" %>
+        <% if block["thumbnail_url"].present? && block["url"].present? %>
+          <div style="margin: 0 0 20px 0; text-align: center;">
+            <%= link_to(block["url"]) do %>
+              <%= image_tag(block["thumbnail_url"], alt: "Video", width: 560, style: "display: block; width: 100%; max-width: 560px; height: auto; border-radius: 16px;") %>
+              <span style="display: inline-block; margin-top: 8px; font-weight: 700;">&#9654; Watch the video</span>
+            <% end %>
+          </div>
+        <% end %>
+      <% when "divider" %>
+        <hr style="border: 0; border-top: 2px dashed <%= MailerHelper::INK %>; margin: 8px 0 24px 0;" />
+      <% end %>
+    <% end %>
+
+    <p class="fine-print" style="margin-top: 24px; text-align: center;">
+      You are getting this because you have a Felicito account.<br />
+      <%= link_to "Unsubscribe from promotional emails", @unsubscribe_url || "#" %>
+      <% if @postal_address %><br /><%= @postal_address %><% end %>
+    </p>
+  </td>
+</tr>

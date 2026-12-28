@@ -13,6 +13,10 @@ module Types
     field :admin_organization, resolver: Queries::AdminOrganization
     field :admin_metrics, resolver: Queries::AdminMetrics
     field :admin_briefing, resolver: Queries::AdminBriefing
+    field :admin_email_campaigns, resolver: Queries::AdminEmailCampaigns
+    field :admin_email_campaign, resolver: Queries::AdminEmailCampaign
+    field :admin_email_audience_count, resolver: Queries::AdminEmailAudienceCount
+    field :admin_email_campaign_preview, resolver: Queries::AdminEmailCampaignPreview
     field :admin_one_on_one_metrics, resolver: Queries::AdminOneOnOneMetrics
     field :admin_annual_goals, resolver: Queries::AdminAnnualGoals
     field :user_cards, resolver: Queries::UserCards
