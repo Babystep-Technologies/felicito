@@ -28,7 +28,13 @@ module Mutations
       return attachment_io if attachment_io.is_a?(Hash) # early return with error
 
       if user_id.present?
-        message = card.messages.find_or_initialize_by(user_id: user_id)
+        # The author is whoever is signed in. `user_id` only says "post as my account", so it
+        # must match; this mutation is public and the argument can name anyone.
+        author = context[:current_user]
+        return error_response("Sign in again to post your message") unless author
+        return error_response(NOT_AUTHORIZED_ERROR) unless author.id.to_s == user_id.to_s
+
+        message = card.messages.find_or_initialize_by(user_id: author.id)
 
         if message.new_record? && card.message_limit_reached?
           return error_response("This card has reached its maximum number of messages.")

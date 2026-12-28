@@ -34,8 +34,29 @@ RSpec.describe Mutations::UpsertMessage, type: :request do
     GRAPHQL
   end
 
-  def run_mutation(variables)
-    post '/graphql', params: { query: query, variables: variables, operationName: "UpsertMessage" }.to_json, headers: { 'Content-Type': 'application/json' }
+  def run_mutation(variables, as: user)
+    headers = { "Content-Type" => "application/json" }
+    if as
+      token = JWT.encode({ user_id: as.id }, Rails.application.credentials.dig(:jwt, :secret), "HS256")
+      headers["Authorization"] = "Bearer #{token}"
+    end
+    post '/graphql', params: { query: query, variables: variables, operationName: "UpsertMessage" }.to_json, headers: headers
+  end
+
+  context "posting as an account" do
+    it "refuses an anonymous caller who names a user" do
+      run_mutation({ cardId: card.external_id, userId: user.id, text: "Forged" }, as: nil)
+
+      expect(JSON.parse(response.body).dig("data", "upsertMessage", "success")).to be false
+      expect(Message.where(user_id: user.id)).to be_empty
+    end
+
+    it "refuses a signed-in caller who names someone else" do
+      run_mutation({ cardId: card.external_id, userId: user.id, text: "Forged" }, as: create(:user))
+
+      expect(JSON.parse(response.body).dig("data", "upsertMessage", "errors")).to eq([ "Not authorized" ])
+      expect(Message.where(user_id: user.id)).to be_empty
+    end
   end
 
   context "with user_id and remote image_url" do
