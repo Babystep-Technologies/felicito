@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -72,6 +72,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000000) do
     t.datetime "created_at", null: false
     t.jsonb "settings", default: {}, null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "card_recipients", force: :cascade do |t|
+    t.bigint "card_id", null: false
+    t.datetime "created_at", null: false
+    t.string "email", null: false
+    t.datetime "updated_at", null: false
+    t.index ["card_id", "email"], name: "index_card_recipients_on_card_id_and_email", unique: true
+    t.index ["email"], name: "index_card_recipients_on_email"
   end
 
   create_table "card_styles", force: :cascade do |t|
@@ -695,6 +704,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "card_recipients", "cards"
   add_foreign_key "card_styles", "cards"
   add_foreign_key "card_styles", "styles"
   add_foreign_key "cards", "occasions", column: "source_occasion_id", on_delete: :nullify

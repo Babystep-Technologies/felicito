@@ -17,6 +17,7 @@ module Mutations
           CardMailer.collaborator_invite(email, card).deliver_later
         elsif kind == "view"
           CardMailer.viewer_invite(email, card).deliver_later
+          CardRecipient.record(card, email)
         end
       end
 
