@@ -16,7 +16,7 @@ RSpec.describe Mutations::AssignSupportTicket, type: :request do
 
   let(:query) do
     <<~GRAPHQL
-      mutation AssignSupportTicket($ticketExternalId: String!, $adminId: ID!) {
+      mutation AssignSupportTicket($ticketExternalId: String!, $adminId: ID) {
         assignSupportTicket(input: { ticketExternalId: $ticketExternalId, adminId: $adminId }) {
           supportTicket { assignedAdmin { id name } }
           errors
@@ -41,6 +41,16 @@ RSpec.describe Mutations::AssignSupportTicket, type: :request do
     expect(payload["errors"]).to be_empty
     expect(payload.dig("supportTicket", "assignedAdmin", "id")).to eq assignee.id.to_s
     expect(ticket.reload.assigned_admin).to eq assignee
+  end
+
+  it "unassigns the ticket when the admin id is null" do
+    ticket.assign_to!(admin: assignee)
+
+    payload = exec(admin_id: nil).dig("data", "assignSupportTicket")
+
+    expect(payload["errors"]).to be_empty
+    expect(payload.dig("supportTicket", "assignedAdmin")).to be_nil
+    expect(ticket.reload.assigned_admin).to be_nil
   end
 
   it "reports an unknown ticket as not found" do
