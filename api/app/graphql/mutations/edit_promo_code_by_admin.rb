@@ -7,7 +7,8 @@ module Mutations
   # "nil means unchanged" contract Mutations::UpdateOrganization uses for its
   # optional fields.
   #
-  # Like Mutations::UpdatePromoCode, refuses once a code has been redeemed.
+  # Like Mutations::UpdatePromoCode, only the expiry may change once a code has
+  # been redeemed.
   # Validation is the model's own (PromoCode already refuses a usage_limit other
   # than 1 on a user-specific code, a blank code, etc.), surfaced through
   # `errors` rather than raised, so a bad edit reads like any other form error.

@@ -3,13 +3,13 @@
 module Mutations
   # Edits a promo code's amount, usage limit, and/or expiry (#180) — the terms
   # a code was created with can otherwise never change once a typo or a
-  # campaign adjustment is discovered. Refuses once the code has been redeemed
-  # at all: changing the terms after real credits have gone out under the old
-  # ones would make those redemptions inconsistent with what the code now
-  # says.
+  # campaign adjustment is discovered. Once the code has been redeemed only the
+  # expiry may change: altering what a redemption is worth after real credits
+  # have gone out would make those redemptions inconsistent with what the code
+  # now says.
   class UpdatePromoCode < BaseMutation
     NOT_FOUND_ERROR = "Promo code not found"
-    ALREADY_REDEEMED_ERROR = "Promo code has already been redeemed and cannot be edited"
+    ALREADY_REDEEMED_ERROR = "Promo code has already been redeemed, so only its expiry can be changed"
 
     argument :id, ID, required: true
     argument :credit_amount, Integer, required: false
