@@ -37,6 +37,7 @@ module Types
     field :upcoming_occasions, resolver: Queries::UpcomingOccasions
     field :organization_invitation_preview, resolver: Queries::OrganizationInvitationPreview
     field :my_registries, resolver: Queries::MyRegistries
+    field :my_participations, resolver: Queries::MyParticipations
     field :registry, resolver: Queries::Registry
     field :wish_list_claim, resolver: Queries::WishListClaim
     field :my_support_tickets, resolver: Queries::MySupportTickets

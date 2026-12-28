@@ -21,6 +21,7 @@ import {
   type SidebarItem,
 } from '@/components/Dashboard/DashboardSidebar';
 import ProductSection from '@/components/Dashboard/ProductSection';
+import { HomeTabs, JoinedTab, type Participation } from '@/components/Dashboard/JoinedTab';
 import CreateProductButton from '@/components/CreateProductButton';
 import { Hills, Sun } from '@/components/doodles';
 import { productById, products, type ProductId } from '@/config/products';
@@ -99,6 +100,20 @@ const GET_USER_INVITATIONS = gql`
       eventTimezone
       coverImageUrl
       state
+    }
+  }
+`;
+
+// Always the signed-in user's own, so it is only shown in Personal.
+const GET_MY_PARTICIPATIONS = gql`
+  query MyParticipations {
+    myParticipations {
+      id
+      kind
+      role
+      title
+      from
+      path
     }
   }
 `;
@@ -237,6 +252,13 @@ const Dashboard: React.FC = () => {
     [registriesData]
   );
 
+  const { data: joinedData } = useQuery(GET_MY_PARTICIPATIONS, {
+    skip: skipQueries || organizationId !== null,
+    fetchPolicy: 'network-only',
+  });
+  const joined: Participation[] =
+    organizationId === null ? (joinedData?.myParticipations ?? []) : [];
+
   const cards: CardType[] = useMemo(() => data?.userCards || [], [data]);
   const invitations = invitationsData?.userInvitations || [];
 
@@ -348,6 +370,15 @@ const Dashboard: React.FC = () => {
   const defaultView = populated.length === 1 ? populated[0].dashboardView : ('all' as const);
   const activeView = viewParam && validViews.includes(viewParam) ? viewParam : defaultView;
 
+  // The tabs only appear once there is something under the second one. Someone who has made
+  // nothing yet lands there, unless they asked for a tab or one of their own lists.
+  const tabParam = searchParams.get('tab');
+  const showingJoined =
+    joined.length > 0 && (tabParam === 'joined' || (!tabParam && !viewParam && totalCount === 0));
+  const tabs = joined.length > 0 && (
+    <HomeTabs joined={showingJoined} madeCount={totalCount} joinedCount={joined.length} />
+  );
+
   const sidebarItems: SidebarItem[] = [
     { view: 'all', label: 'All', count: totalCount },
     ...visibleProducts.map(product => ({
@@ -430,8 +461,16 @@ const Dashboard: React.FC = () => {
         </DialogContent>
       </Dialog>
 
-      {totalCount === 0 ? (
+      {showingJoined ? (
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-6 sm:px-6 md:py-10">
+          {tabs}
+          <JoinedTab items={joined} />
+        </div>
+      ) : totalCount === 0 ? (
         <div className="relative flex flex-grow flex-col items-center overflow-hidden px-4 pt-12 pb-40 text-center sm:pt-16">
+          {tabs && (
+            <div className="relative z-10 mb-8 flex w-full max-w-xl justify-center">{tabs}</div>
+          )}
           <Sun className="animate-float mb-4 w-20 sm:w-24" />
           <h1 className="text-4xl text-foreground sm:text-5xl">
             {organizationName ? (
@@ -467,6 +506,7 @@ const Dashboard: React.FC = () => {
           />
 
           <div className="min-w-0 flex-1">
+            {tabs && <div className="mb-6 flex flex-col">{tabs}</div>}
             <DashboardMobileBar
               items={sidebarItems}
               activeView={activeView}

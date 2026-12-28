@@ -366,6 +366,20 @@ class Card
     def build_wish_list(*args, &blk); end
 
     sig { returns(T::Array[T.untyped]) }
+    def card_recipient_ids; end
+
+    sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
+    def card_recipient_ids=(ids); end
+
+    # This method is created by ActiveRecord on the `Card` class because it declared `has_many :card_recipients`.
+    # 🔗 [Rails guide for `has_many` association](https://guides.rubyonrails.org/association_basics.html#the-has-many-association)
+    sig { returns(::CardRecipient::PrivateCollectionProxy) }
+    def card_recipients; end
+
+    sig { params(value: T::Enumerable[::CardRecipient]).void }
+    def card_recipients=(value); end
+
+    sig { returns(T::Array[T.untyped]) }
     def card_style_ids; end
 
     sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
