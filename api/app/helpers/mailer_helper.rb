@@ -36,7 +36,9 @@ module MailerHelper
     for_you: { color: "#2b78ff", soft: "#dde9ff", alt: "A card made just for you" },
     gifting: { color: "#1fb865", soft: "#d5f4e1", alt: "Wrapped gifts" },
     nudge: { color: "#ffc21a", soft: "#fff0c2", alt: "A card waiting to be written" },
-    account: { color: "#2b78ff", soft: "#dde9ff", alt: "A paper plane" }
+    account: { color: "#2b78ff", soft: "#dde9ff", alt: "A paper plane" },
+    # Animated, floating like the invitation art in the app.
+    voting: { color: "#ffc21a", soft: "#fff0c2", alt: "A party invitation under bunting", image: "hero-invitation.gif" }
   }.freeze
 
   def email_asset_url(file)
@@ -47,7 +49,7 @@ module MailerHelper
   # rest of the email's buttons and labels follow.
   def email_hero(mood)
     @email_mood = MOODS.fetch(mood)
-    src = email_asset_url("hero-#{mood.to_s.tr('_', '-')}.png")
+    src = email_asset_url(@email_mood.fetch(:image) { "hero-#{mood.to_s.tr('_', '-')}.png" })
     tag.tr do
       tag.td(style: "padding: 0 0 22px 0;") do
         tag.img(src: src, width: 560, alt: @email_mood[:alt],

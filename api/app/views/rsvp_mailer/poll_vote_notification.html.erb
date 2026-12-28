@@ -1,4 +1,4 @@
-<%= email_hero :gentle %>
+<%= email_hero :voting %>
 <%= email_body do %>
   <%= email_eyebrow(@is_update ? "Vote updated" : "New vote") %>
   <%= email_heading "#{@voter.name} #{@is_update ? "changed their vote" : "voted"} on #{@invitation.title}" %>
