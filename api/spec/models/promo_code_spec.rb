@@ -161,6 +161,27 @@ RSpec.describe PromoCode, type: :model do
   end
 
   describe "#update_by_admin!" do
+    it "changes the expiry of a redeemed code, ignoring unchanged terms" do
+      promo = create(:promo_code, code: "spring", credit_amount: 5, usage_limit: 10, times_redeemed: 1,
+        expires_at: 1.day.ago)
+      new_expiry = 1.week.from_now.change(usec: 0)
+
+      promo.update_by_admin!(code: " SPRING ", credit_amount: 5, usage_limit: 10, expires_at: new_expiry)
+
+      expect(promo.reload.expires_at).to eq new_expiry
+      expect(promo.status).to eq "active"
+    end
+
+    it "refuses to rename or raise the limit of a redeemed code, even alongside a new expiry" do
+      promo = create(:promo_code, code: "spring", usage_limit: 10, times_redeemed: 1, expires_at: nil)
+
+      [ { code: "summer" }, { usage_limit: 20 } ].each do |change|
+        expect { promo.reload.update_by_admin!(**change, expires_at: 1.week.from_now) }
+          .to raise_error(PromoCode::AlreadyPartiallyRedeemedError)
+      end
+      expect(promo.reload).to have_attributes(code: "spring", usage_limit: 10, expires_at: nil)
+    end
+
     it "updates amount, usage limit, and expiry when unredeemed" do
       promo = create(:promo_code, credit_amount: 5, usage_limit: 10, times_redeemed: 0)
       new_expiry = 2.weeks.from_now
