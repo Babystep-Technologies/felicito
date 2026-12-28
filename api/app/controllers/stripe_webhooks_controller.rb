@@ -54,12 +54,7 @@ class StripeWebhooksController < ApplicationController
   end
 
   def complete_credit_purchase(user, session)
-    credits_to_issue = case session["amount_total"]
-    when 300 then 1
-    when 1200 then 5
-    when 2000 then 10
-    else 0
-    end
+    credits_to_issue = StripeCheckout::CREDIT_PACKS.fetch(session["amount_total"], 0)
     return if credits_to_issue.zero?
 
     organization_id = session["metadata"]["organization_id"]
