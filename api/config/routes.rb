@@ -4,6 +4,11 @@ Rails.application.routes.draw do
   options "/graphql", to: "graphql#execute"
   post "/webhooks/stripe", to: "stripe_webhooks#create"
 
+  # Promotional email preferences, reached from a campaign's signed link.
+  get "/unsubscribe/:token", to: "unsubscribes#show", as: :unsubscribe
+  post "/unsubscribe/:token", to: "unsubscribes#create"
+  post "/resubscribe/:token", to: "unsubscribes#destroy"
+
   # Card preview routes (supports both external_id and custom slug)
   get "/p/card/:id/editable", to: "previews#card_editable", as: :editable_card_preview
   get "/p/card/:id/viewable", to: "previews#card_viewable", as: :viewable_card_preview

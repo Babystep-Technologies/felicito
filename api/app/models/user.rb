@@ -24,6 +24,11 @@ class User < ApplicationRecord
          jwt_revocation_strategy: Devise::JWT::RevocationStrategies::Null,
          omniauth_providers: [ :google_oauth2 ]
 
+  # Who a promotional campaign goes to: confirmed addresses that have not
+  # unsubscribed. Transactional mail ignores this.
+  scope :marketing_audience, -> { where(email_confirmed: true, marketing_unsubscribed_at: nil) }
+
+  has_many :email_campaign_deliveries, dependent: :delete_all
   has_many :cards, dependent: :destroy
   has_many :messages, dependent: :destroy
   has_many :credits, dependent: :destroy

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -166,6 +166,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_000000) do
     t.index ["created_at"], name: "index_credits_on_created_at"
     t.index ["stripe_session_id"], name: "index_credits_on_stripe_session_id"
     t.index ["user_id"], name: "index_credits_on_user_id"
+  end
+
+  create_table "email_campaign_deliveries", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "email_campaign_id", null: false
+    t.string "error"
+    t.datetime "sent_at"
+    t.string "status", default: "pending", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["email_campaign_id", "user_id"], name: "idx_on_email_campaign_id_user_id_7301bd60e6", unique: true
+    t.index ["status", "updated_at"], name: "index_email_campaign_deliveries_on_status_and_updated_at"
+    t.index ["user_id"], name: "index_email_campaign_deliveries_on_user_id"
+  end
+
+  create_table "email_campaigns", force: :cascade do |t|
+    t.jsonb "blocks", default: [], null: false
+    t.datetime "created_at", null: false
+    t.bigint "created_by_admin_id", null: false
+    t.string "name", null: false
+    t.string "preview_text", default: "", null: false
+    t.datetime "scheduled_at"
+    t.datetime "sent_at"
+    t.string "status", default: "draft", null: false
+    t.string "subject", default: "", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_admin_id"], name: "index_email_campaigns_on_created_by_admin_id"
+    t.index ["status", "scheduled_at"], name: "index_email_campaigns_on_status_and_scheduled_at"
   end
 
   create_table "good_job_batches", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -618,6 +646,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_000000) do
     t.string "email", default: "", null: false
     t.boolean "email_confirmed", default: false
     t.string "encrypted_password", default: "", null: false
+    t.datetime "marketing_unsubscribed_at"
     t.string "name", default: "", null: false
     t.string "provider"
     t.datetime "remember_created_at"
@@ -716,6 +745,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_000000) do
   add_foreign_key "contact_lists", "users"
   add_foreign_key "contacts", "users"
   add_foreign_key "credits", "users"
+  add_foreign_key "email_campaign_deliveries", "email_campaigns"
+  add_foreign_key "email_campaign_deliveries", "users"
+  add_foreign_key "email_campaigns", "admins", column: "created_by_admin_id"
   add_foreign_key "guest_messages", "cards"
   add_foreign_key "invitations", "organizations", on_delete: :nullify
   add_foreign_key "invitations", "users"

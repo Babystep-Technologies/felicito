@@ -1,0 +1,13 @@
+<% @campaign.blocks.each do |block| %><% case block["type"] %><% when "heading", "text" %><%= personalize(block["text"]) %>
+
+<% when "button" %><%= block["label"] %>: <%= block["url"] %>
+
+<% when "promo_code" %><%= block["code"].to_s.upcase %> <%= personalize(block["caption"]) %>
+
+<% when "image" %><% if block["href"].present? %><%= block["alt"] %> <%= block["href"] %>
+
+<% end %><% when "video" %>Watch the video: <%= block["url"] %>
+
+<% end %><% end %>
+Unsubscribe from promotional emails: <%= @unsubscribe_url %>
+<%= @postal_address %>

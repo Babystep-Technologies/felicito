@@ -12,6 +12,11 @@ Rails.application.configure do
   # mid-morning in the Americas.
   config.good_job.enable_cron = true
   config.good_job.cron = {
+    email_campaigns: {
+      cron: "*/5 * * * *",
+      class: "DispatchEmailCampaignsJob",
+      description: "Start due email campaigns and send the next batch"
+    },
     occasion_reminders: {
       cron: "0 14 * * *",
       class: "OccasionReminderJob",
