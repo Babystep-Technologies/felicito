@@ -12,6 +12,9 @@ module Types
     # Signed: positive put credits into the pool, negative took them out.
     field :amount, Integer, null: false
     field :reason, String, null: true
+    # Always null: staff-typed reasons are stored in `reason` itself. Declared
+    # because the admin dashboard selects it and falls back to `reason`.
+    field :note, String, null: true
     field :created_at, GraphQL::Types::ISO8601DateTime, null: false
 
     # Both nullable: a chargeback reversal names nobody, and a row can outlive
@@ -31,6 +34,10 @@ module Types
 
     # `amount` is nullable in the table, as it is on the personal ledger; a row
     # without one moves no credits.
+    def note
+      nil
+    end
+
     def amount
       object.amount.to_i
     end

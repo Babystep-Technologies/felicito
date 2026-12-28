@@ -123,19 +123,19 @@ class PromoCode < ApplicationRecord
     update!(disabled_at: nil)
   end
 
-  # Edits amount, usage limit, and/or expiry (#180) — everything about a code
-  # except its redemption history. Refuses once a code has been redeemed at
+  # Edits the code, amount, usage limit, and/or expiry (#180) — everything
+  # about a code except its redemption history. Refuses once a code has been redeemed at
   # all: changing the terms after real credits have already gone out under the
   # old ones would make those redemptions inconsistent with what the code now
   # says. Locked for the same reason #redeem! is — a concurrent redemption
   # must not land between the read and the write.
-  def update_by_admin!(credit_amount: nil, usage_limit: nil, expires_at: nil)
+  def update_by_admin!(code: nil, credit_amount: nil, usage_limit: nil, expires_at: nil)
     transaction do
       lock!
       raise AlreadyPartiallyRedeemedError if times_redeemed.to_i.positive?
 
       update!(
-        **{ credit_amount: credit_amount, usage_limit: usage_limit, expires_at: expires_at }
+        **{ code: code, credit_amount: credit_amount, usage_limit: usage_limit, expires_at: expires_at }
           .compact
       )
     end
