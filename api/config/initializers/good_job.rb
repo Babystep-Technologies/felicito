@@ -13,7 +13,7 @@ Rails.application.configure do
   config.good_job.enable_cron = true
   config.good_job.cron = {
     email_campaigns: {
-      cron: "*/5 * * * *",
+      cron: "0 * * * *",
       class: "DispatchEmailCampaignsJob",
       description: "Start due email campaigns and send the next batch"
     },
