@@ -133,7 +133,7 @@ RSpec.describe "invitation polls", type: :request do
 
       expect(receipt.to).to eq([ "sam@example.com" ])
       expect(notification.to).to eq([ host.email ])
-      [ receipt, notification ].each { |mail| expect(mail.body.encoded).to include("Park", "Yes") }
+      [ receipt, notification ].each { |mail| expect(mail.body.encoded).to include("Park", "Yes", "hero-voting.gif") }
     end
 
     it "refuses votes once the deadline passes" do

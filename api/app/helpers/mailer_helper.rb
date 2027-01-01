@@ -10,6 +10,7 @@
 #
 #   celebrate  yellow, the invitation party   RSVP going, event reminder, updates
 #   gentle     soft blue, a cloud             RSVP maybe / can't make it
+#   voting     yellow, a date poll            poll vote receipt and host notification
 #   write      pink, friends signing a card   invite to sign a group card, join an org
 #   for_you    blue, a 1-on-1 card            a card delivered to you
 #   gifting    green, the registry gifts      registry claims and reminders
@@ -36,7 +37,9 @@ module MailerHelper
     for_you: { color: "#2b78ff", soft: "#dde9ff", alt: "A card made just for you" },
     gifting: { color: "#1fb865", soft: "#d5f4e1", alt: "Wrapped gifts" },
     nudge: { color: "#ffc21a", soft: "#fff0c2", alt: "A card waiting to be written" },
-    account: { color: "#2b78ff", soft: "#dde9ff", alt: "A paper plane" }
+    account: { color: "#2b78ff", soft: "#dde9ff", alt: "A paper plane" },
+    # Animated: the calendar floats gently.
+    voting: { color: "#ffc21a", soft: "#fff0c2", alt: "Friends voting on a date", image: "hero-voting.gif" }
   }.freeze
 
   def email_asset_url(file)
@@ -47,7 +50,7 @@ module MailerHelper
   # rest of the email's buttons and labels follow.
   def email_hero(mood)
     @email_mood = MOODS.fetch(mood)
-    src = email_asset_url("hero-#{mood.to_s.tr('_', '-')}.png")
+    src = email_asset_url(@email_mood.fetch(:image) { "hero-#{mood.to_s.tr('_', '-')}.png" })
     tag.tr do
       tag.td(style: "padding: 0 0 22px 0;") do
         tag.img(src: src, width: 560, alt: @email_mood[:alt],
