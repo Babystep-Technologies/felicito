@@ -17,6 +17,7 @@ class Card < ApplicationRecord
   has_many :styles, through: :card_styles
   has_many :messages, dependent: :destroy
   has_many :guest_messages, dependent: :destroy
+  has_many :card_recipients, dependent: :destroy
   has_one_attached :qr_code
   has_one_attached :cover_image
 

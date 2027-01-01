@@ -6,6 +6,6 @@
 
 
 class Mutations::AssignSupportTicket
-  sig { params(ticket_external_id: ::String, admin_id: ::String).returns(T.untyped) }
+  sig { params(ticket_external_id: ::String, admin_id: T.nilable(::String)).returns(T.untyped) }
   def resolve(ticket_external_id:, admin_id:); end
 end

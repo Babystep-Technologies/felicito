@@ -412,6 +412,20 @@ class User
     sig { params(value: T::Enumerable[::Credit]).void }
     def credits=(value); end
 
+    # This method is created by ActiveRecord on the `User` class because it declared `has_many :email_campaign_deliveries`.
+    # 🔗 [Rails guide for `has_many` association](https://guides.rubyonrails.org/association_basics.html#the-has-many-association)
+    sig { returns(::EmailCampaignDelivery::PrivateCollectionProxy) }
+    def email_campaign_deliveries; end
+
+    sig { params(value: T::Enumerable[::EmailCampaignDelivery]).void }
+    def email_campaign_deliveries=(value); end
+
+    sig { returns(T::Array[T.untyped]) }
+    def email_campaign_delivery_ids; end
+
+    sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
+    def email_campaign_delivery_ids=(ids); end
+
     sig { returns(T::Array[T.untyped]) }
     def invitation_ids; end
 
@@ -639,6 +653,9 @@ class User
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def lock(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
+    def marketing_audience(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def merge(*args, &blk); end
@@ -1134,6 +1151,61 @@ class User
     sig { void }
     def id_will_change!; end
 
+    sig { returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def marketing_unsubscribed_at; end
+
+    sig { params(value: T.nilable(::ActiveSupport::TimeWithZone)).returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def marketing_unsubscribed_at=(value); end
+
+    sig { returns(T::Boolean) }
+    def marketing_unsubscribed_at?; end
+
+    sig { returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def marketing_unsubscribed_at_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def marketing_unsubscribed_at_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def marketing_unsubscribed_at_came_from_user?; end
+
+    sig { returns(T.nilable([T.nilable(::ActiveSupport::TimeWithZone), T.nilable(::ActiveSupport::TimeWithZone)])) }
+    def marketing_unsubscribed_at_change; end
+
+    sig { returns(T.nilable([T.nilable(::ActiveSupport::TimeWithZone), T.nilable(::ActiveSupport::TimeWithZone)])) }
+    def marketing_unsubscribed_at_change_to_be_saved; end
+
+    sig do
+      params(
+        from: T.nilable(::ActiveSupport::TimeWithZone),
+        to: T.nilable(::ActiveSupport::TimeWithZone)
+      ).returns(T::Boolean)
+    end
+    def marketing_unsubscribed_at_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def marketing_unsubscribed_at_in_database; end
+
+    sig { returns(T.nilable([T.nilable(::ActiveSupport::TimeWithZone), T.nilable(::ActiveSupport::TimeWithZone)])) }
+    def marketing_unsubscribed_at_previous_change; end
+
+    sig do
+      params(
+        from: T.nilable(::ActiveSupport::TimeWithZone),
+        to: T.nilable(::ActiveSupport::TimeWithZone)
+      ).returns(T::Boolean)
+    end
+    def marketing_unsubscribed_at_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def marketing_unsubscribed_at_previously_was; end
+
+    sig { returns(T.nilable(::ActiveSupport::TimeWithZone)) }
+    def marketing_unsubscribed_at_was; end
+
+    sig { void }
+    def marketing_unsubscribed_at_will_change!; end
+
     sig { returns(::String) }
     def name; end
 
@@ -1407,6 +1479,9 @@ class User
     def restore_id_value!; end
 
     sig { void }
+    def restore_marketing_unsubscribed_at!; end
+
+    sig { void }
     def restore_name!; end
 
     sig { void }
@@ -1483,6 +1558,12 @@ class User
 
     sig { returns(T::Boolean) }
     def saved_change_to_id_value?; end
+
+    sig { returns(T.nilable([T.nilable(::ActiveSupport::TimeWithZone), T.nilable(::ActiveSupport::TimeWithZone)])) }
+    def saved_change_to_marketing_unsubscribed_at; end
+
+    sig { returns(T::Boolean) }
+    def saved_change_to_marketing_unsubscribed_at?; end
 
     sig { returns(T.nilable([::String, ::String])) }
     def saved_change_to_name; end
@@ -1695,6 +1776,9 @@ class User
     def will_save_change_to_id_value?; end
 
     sig { returns(T::Boolean) }
+    def will_save_change_to_marketing_unsubscribed_at?; end
+
+    sig { returns(T::Boolean) }
     def will_save_change_to_name?; end
 
     sig { returns(T::Boolean) }
@@ -1785,6 +1869,9 @@ class User
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def lock(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
+    def marketing_audience(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def merge(*args, &blk); end

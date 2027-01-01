@@ -20,8 +20,9 @@ module Queries
       # part of the scope — every member sees the same cards.
       return ::Card.in_context(nil, organization) if organization
 
-      user = ::User.find_by(id: user_id)
-      return [] unless user
+      # A personal list is only ever the caller's own.
+      user = context[:current_user]
+      return [] unless user.id.to_s == user_id.to_s
 
       ::Card.in_context(user, nil)
     end

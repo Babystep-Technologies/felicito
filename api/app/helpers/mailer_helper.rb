@@ -142,12 +142,13 @@ module MailerHelper
   end
 
   # A one-time code, big and spaced, in a dashed box.
-  def email_code(code)
+  # `size` is for codes longer than a six-digit one, so they stay on one line.
+  def email_code(code, size: 32)
     tag.table(role: "presentation", width: "100%", cellpadding: 0, cellspacing: 0, style: "margin: 4px 0 20px 0;") do
       tag.tr do
         tag.td(code, class: "code",
                      style: "border: 2px dashed #{INK}; border-radius: 16px; padding: 18px; text-align: center; " \
-                            "font-family: 'DM Mono', Menlo, Consolas, monospace; font-size: 32px; letter-spacing: 0.18em; color: #{INK};")
+                            "font-family: 'DM Mono', Menlo, Consolas, monospace; font-size: #{size}px; letter-spacing: 0.18em; color: #{INK};")
       end
     end
   end

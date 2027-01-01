@@ -46,7 +46,7 @@ RSpec.describe Mutations::UpdatePromoCode, type: :request do
 
     payload = exec(id: promo.id, variables: { creditAmount: 20 }).dig("data", "updatePromoCode")
 
-    expect(payload["errors"]).to eq [ "Promo code has already been redeemed and cannot be edited" ]
+    expect(payload["errors"]).to eq [ Mutations::UpdatePromoCode::ALREADY_REDEEMED_ERROR ]
     expect(promo.reload.credit_amount).to eq 5
   end
 

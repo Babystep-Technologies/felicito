@@ -23,5 +23,6 @@ class DeliverCardJob < ApplicationJob
     return unless deliver_at.iso8601 == scheduled_for
 
     CardMailer.one_on_one_delivery(recipient_email, card).deliver_later
+    CardRecipient.record(card, recipient_email)
   end
 end

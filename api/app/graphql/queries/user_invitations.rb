@@ -16,12 +16,11 @@ module Queries
       organization = readable_organization(organization_id)
       return [] if organization == false
 
-      scope =
-        if organization
-          ::Invitation.in_context(nil, organization)
-        else
-          ::Invitation.in_context(::User.find(user_id), nil)
-        end
+      # A personal list is only ever the caller's own.
+      user = context[:current_user]
+      return [] unless organization || user.id.to_s == user_id.to_s
+
+      scope = organization ? ::Invitation.in_context(nil, organization) : ::Invitation.in_context(user, nil)
 
       scope.order(created_at: :desc)
     end

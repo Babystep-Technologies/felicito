@@ -7,10 +7,16 @@ module Types
     field :admin_invitations, resolver: Queries::AdminInvitations
     field :admin_registries, resolver: Queries::AdminRegistries
     field :admin_users, resolver: Queries::AdminUsers
+    field :admin_user, resolver: Queries::AdminUser
     field :admin_promo_codes, resolver: Queries::AdminPromoCodes
     field :admin_organizations, resolver: Queries::AdminOrganizations
     field :admin_organization, resolver: Queries::AdminOrganization
     field :admin_metrics, resolver: Queries::AdminMetrics
+    field :admin_briefing, resolver: Queries::AdminBriefing
+    field :admin_email_campaigns, resolver: Queries::AdminEmailCampaigns
+    field :admin_email_campaign, resolver: Queries::AdminEmailCampaign
+    field :admin_email_audience_count, resolver: Queries::AdminEmailAudienceCount
+    field :admin_email_campaign_preview, resolver: Queries::AdminEmailCampaignPreview
     field :admin_one_on_one_metrics, resolver: Queries::AdminOneOnOneMetrics
     field :admin_annual_goals, resolver: Queries::AdminAnnualGoals
     field :user_cards, resolver: Queries::UserCards
@@ -37,6 +43,7 @@ module Types
     field :upcoming_occasions, resolver: Queries::UpcomingOccasions
     field :organization_invitation_preview, resolver: Queries::OrganizationInvitationPreview
     field :my_registries, resolver: Queries::MyRegistries
+    field :my_participations, resolver: Queries::MyParticipations
     field :registry, resolver: Queries::Registry
     field :wish_list_claim, resolver: Queries::WishListClaim
     field :my_support_tickets, resolver: Queries::MySupportTickets

@@ -81,10 +81,19 @@ module Types
     field :allocate_organization_credits, mutation: Mutations::AllocateOrganizationCredits
     field :grant_organization_credits, mutation: Mutations::GrantOrganizationCredits
     field :correct_organization_credits, mutation: Mutations::CorrectOrganizationCredits
+    field :save_email_campaign, mutation: Mutations::SaveEmailCampaign
+    field :schedule_email_campaign, mutation: Mutations::ScheduleEmailCampaign
+    field :cancel_email_campaign, mutation: Mutations::CancelEmailCampaign
+    field :delete_email_campaign, mutation: Mutations::DeleteEmailCampaign
+    field :send_test_email_campaign, mutation: Mutations::SendTestEmailCampaign
+    field :upload_email_campaign_image, mutation: Mutations::UploadEmailCampaignImage
+    field :adjust_organization_credits, mutation: Mutations::AdjustOrganizationCredits
     field :adjust_user_credits, mutation: Mutations::AdjustUserCredits
     field :expire_promo_code, mutation: Mutations::ExpirePromoCode
     field :disable_promo_code, mutation: Mutations::DisablePromoCode
     field :update_promo_code, mutation: Mutations::UpdatePromoCode
+    field :update_promo_code_by_admin, mutation: Mutations::UpdatePromoCodeByAdmin
+    field :edit_promo_code_by_admin, mutation: Mutations::EditPromoCodeByAdmin
     field :set_annual_goals, mutation: Mutations::SetAnnualGoals
     field :create_organization_style, mutation: Mutations::CreateOrganizationStyle
     field :archive_organization_style, mutation: Mutations::ArchiveOrganizationStyle

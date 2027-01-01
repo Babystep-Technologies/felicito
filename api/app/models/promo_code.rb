@@ -24,9 +24,9 @@ class PromoCode < ApplicationRecord
   # from ExpiredError: expiry is the code's own natural end, disabling is a
   # staff override — a caller may want to say something different for each.
   class DisabledError < StandardError; end
-  # Raised by #update! (via update_by_admin!) when a code has already been
-  # partially redeemed — editing amount or usage limit after real redemptions
-  # exist would make past redemptions inconsistent with the code's own terms.
+  # Raised by #update_by_admin! when it would change the code, amount, or usage
+  # limit of a code that has already been redeemed, which would make past
+  # redemptions inconsistent with the code's own terms.
   class AlreadyPartiallyRedeemedError < StandardError; end
 
   # The lifecycle states the admin list filters on (#180). Derived, never
@@ -123,21 +123,24 @@ class PromoCode < ApplicationRecord
     update!(disabled_at: nil)
   end
 
-  # Edits amount, usage limit, and/or expiry (#180) — everything about a code
-  # except its redemption history. Refuses once a code has been redeemed at
-  # all: changing the terms after real credits have already gone out under the
-  # old ones would make those redemptions inconsistent with what the code now
-  # says. Locked for the same reason #redeem! is — a concurrent redemption
-  # must not land between the read and the write.
-  def update_by_admin!(credit_amount: nil, usage_limit: nil, expires_at: nil)
+  # Edits the code, amount, usage limit, and/or expiry (#180) — everything
+  # about a code except its redemption history. A nil argument leaves that field
+  # alone. Once a code has been redeemed at all, only the expiry may change;
+  # sending the other fields with their current values is not a change. Locked
+  # for the same reason #redeem! is — a concurrent redemption must not land
+  # between the read and the write.
+  def update_by_admin!(code: nil, credit_amount: nil, usage_limit: nil, expires_at: nil)
     transaction do
       lock!
-      raise AlreadyPartiallyRedeemedError if times_redeemed.to_i.positive?
-
-      update!(
-        **{ credit_amount: credit_amount, usage_limit: usage_limit, expires_at: expires_at }
+      assign_attributes(
+        **{ code: code&.downcase&.strip, credit_amount: credit_amount, usage_limit: usage_limit, expires_at: expires_at }
           .compact
       )
+
+      terms_changed = code_changed? || credit_amount_changed? || usage_limit_changed?
+      raise AlreadyPartiallyRedeemedError if times_redeemed.to_i.positive? && terms_changed
+
+      save!
     end
   end
 

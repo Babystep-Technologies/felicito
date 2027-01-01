@@ -75,4 +75,12 @@ RSpec.describe Queries::UserCards, type: :request do
     expect(row.dig("organization", "id")).to eq(organization.id.to_s)
     expect(exec(user: owner).first["organization"]).to be_nil
   end
+
+  it "returns nothing when asked for another user's personal list" do
+    post "/graphql",
+         params: { query:, variables: { userId: owner.id } }.to_json,
+         headers: headers_for(stranger)
+
+    expect(JSON.parse(response.body).dig("data", "userCards")).to eq([])
+  end
 end

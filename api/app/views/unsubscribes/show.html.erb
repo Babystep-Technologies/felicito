@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Email preferences · Felicito</title>
+  </head>
+  <body style="font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; max-width: 420px; margin: 64px auto; padding: 0 16px; text-align: center; color: #1d1b2f; background: #fff8ec;">
+    <% button = "font-size: 16px; font-weight: 700; padding: 12px 24px; border-radius: 999px; border: 2px solid #1d1b2f; background: #fff; cursor: pointer;" %>
+    <% if @user.marketing_unsubscribed_at %>
+      <h1>You're unsubscribed</h1>
+      <p><%= @user.email %> will not get promotional emails from Felicito. Emails about your cards and account still arrive.</p>
+      <form method="post" action="/resubscribe/<%= params[:token] %>"><button style="<%= button %>">Subscribe again</button></form>
+    <% else %>
+      <h1>Unsubscribe?</h1>
+      <p>Stop promotional emails to <%= @user.email %>.</p>
+      <form method="post" action="/unsubscribe/<%= params[:token] %>"><button style="<%= button %>">Unsubscribe</button></form>
+    <% end %>
+  </body>
+</html>

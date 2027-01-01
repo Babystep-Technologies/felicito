@@ -37,6 +37,7 @@ module Mutations
       else
         card.update!(deliver_at: nil, deliver_to_email: nil) if card.deliver_at.present?
         CardMailer.one_on_one_delivery(recipient_email, card).deliver_later
+        CardRecipient.record(card, recipient_email)
       end
 
       { card:, errors: [] }

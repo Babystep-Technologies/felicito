@@ -19,6 +19,12 @@ module StripeCheckout
 
   PRODUCTS = [ CREDITS_PRODUCT ].freeze
 
+  # The credit packs on sale: price in US cents => credits issued. The webhook
+  # reads it to bank a purchase; the admin briefing reads it backwards, since
+  # the ledgers record credits and not money. Changing a price means keeping
+  # the old one readable for past sales.
+  CREDIT_PACKS = { 300 => 1, 1200 => 5, 2000 => 10 }.freeze
+
   # Which product a completed session was for.
   #
   # A session with no `product` key is a credit purchase: sessions created

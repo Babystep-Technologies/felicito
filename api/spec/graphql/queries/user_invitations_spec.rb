@@ -62,4 +62,12 @@ RSpec.describe Queries::UserInvitations, type: :request do
 
     expect(titles).to contain_exactly("Solo dinner")
   end
+
+  it "returns nothing when asked for another user's personal list" do
+    post "/graphql",
+         params: { query:, variables: { userId: owner.id } }.to_json,
+         headers: headers_for(stranger)
+
+    expect(JSON.parse(response.body).dig("data", "userInvitations")).to eq([])
+  end
 end
