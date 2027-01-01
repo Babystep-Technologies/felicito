@@ -77,6 +77,8 @@ export interface InkOptions {
   /** How much the width breathes along the stroke (0 = even pressure). */
   pressure?: number;
   seed?: number;
+  /** Samples per segment. Lower it for densely placed points to keep paths small. */
+  detail?: number;
 }
 
 /**
@@ -84,8 +86,15 @@ export interface InkOptions {
  * Render it with `fill` set to the ink color and no `stroke`.
  */
 export function inkStroke(points: readonly Point[], options: InkOptions = {}): string {
-  const { width = 3, taperStart = 0.15, taperEnd = 0.25, pressure = 0.18, seed = 1 } = options;
-  const samples = sampleSpline(points);
+  const {
+    width = 3,
+    taperStart = 0.15,
+    taperEnd = 0.25,
+    pressure = 0.18,
+    seed = 1,
+    detail,
+  } = options;
+  const samples = sampleSpline(points, detail);
   if (samples.length < 2) return '';
 
   // Cumulative length, so tapering follows distance rather than point spacing.
