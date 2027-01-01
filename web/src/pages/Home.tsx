@@ -22,14 +22,12 @@ import Faq from '@/pages/Home/Faq';
 import { Button } from '@/components/ui/button';
 import { IntentPickerDialog } from '@/components/IntentPickerDialog';
 import CreateProductButton from '@/components/CreateProductButton';
+import LandingScene from '@/components/landing/LandingScene';
 import ProductVignette from '@/components/ProductVignette';
 import {
-  Bird,
   Blossom,
-  Grass,
   Hills,
   Leaf,
-  Parallax,
   PointerScene,
   Sun,
   TimeOfDaySky,
@@ -114,8 +112,8 @@ const Home: React.FC = () => {
     // the scene runs straight into it with no strip of page background between.
     <PointerScene>
       <div className="-mb-6 flex w-full flex-col overflow-x-hidden sm:-mb-10">
-        {/* Hero: a flat sky that follows the visitor's time of day, over rolling hills. */}
-        <TimeOfDaySky className="min-h-[calc(88svh-4rem)]">
+        {/* Hero: a hillside scene that follows the visitor's time of day, and the calendar. */}
+        <TimeOfDaySky className="min-h-[calc(88svh-4rem)]" scene={<LandingScene />}>
           <section className="relative flex min-h-[calc(88svh-4rem)] flex-col items-center justify-center px-4 pt-16 pb-48 text-center sm:pb-56">
             <Reveal>
               <p className="mx-auto mb-6 inline-flex flex-wrap items-center justify-center gap-x-2 rounded-full border-2 border-ink bg-card px-4 py-1.5 text-sm font-semibold text-foreground shadow-pop-sm">
@@ -169,15 +167,6 @@ const Home: React.FC = () => {
                 <a href="#what-are-we-making">See what you can make</a>
               </Button>
             </motion.div>
-
-            <div aria-hidden="true" className="absolute inset-x-0 bottom-0">
-              <Parallax depth={0.5} className="absolute bottom-[62%] left-[14%] w-10 sm:w-14">
-                <Bird className="animate-float w-full" />
-              </Parallax>
-              <Grass className="absolute bottom-[30%] left-[38%] w-8" />
-              <Grass className="absolute right-[22%] bottom-[44%] w-7 [animation-delay:-2.5s]" />
-              <Hills className="h-36 sm:h-48" />
-            </div>
           </section>
         </TimeOfDaySky>
 

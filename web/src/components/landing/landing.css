@@ -1,0 +1,694 @@
+/*
+ * The landing scenes: layout and motion.
+ *
+ * A scene is drawn on a 1440-wide stage. `--u` is one stage unit, so everything scales
+ * with the hero. On phones the camera crops to a 693-wide window of the same hills, and
+ * each actor has its own place in it (or sits the scene out).
+ *
+ * Motion is transform and opacity only. Each actor is its own small layer, so an arm
+ * waving never makes the browser repaint the whole hillside.
+ */
+.ls-stage {
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  --ls-line: #1d1b2f;
+  --ls-window: #bfe3ff;
+  --ls-glow: 0;
+}
+[data-time-of-day='night'] .ls-stage {
+  --ls-line: #fff8ec;
+  --ls-window: #ffd95a;
+  --ls-glow: 0.34;
+}
+[data-time-of-day='dusk'] .ls-stage {
+  --ls-window: #ffd95a;
+  --ls-glow: 0.3;
+}
+.ls-layer {
+  --u: calc(100cqw / 693);
+  --ox: 150;
+  position: absolute;
+  inset: 0;
+}
+.ls-hill {
+  position: absolute;
+  bottom: -1px;
+  left: calc(var(--ox) * var(--u) * -1);
+  width: calc(1440 * var(--u));
+  height: calc(200 * var(--u));
+  overflow: visible;
+}
+.ls-actor {
+  position: absolute;
+  display: var(--mshow, block);
+  left: calc((var(--mx) - var(--ox)) * var(--u));
+  bottom: calc((760 - var(--my)) * var(--u));
+  width: 0;
+  height: 0;
+}
+.ls-actor > * {
+  position: absolute;
+  overflow: visible;
+  left: calc(var(--vx) * var(--ms) * var(--u));
+  top: calc(var(--vy) * var(--ms) * var(--u));
+  width: calc(var(--vw) * var(--ms) * var(--u));
+  height: calc(var(--vh) * var(--ms) * var(--u));
+}
+@media (min-width: 48rem) {
+  .ls-layer {
+    --u: calc(100cqw / 1440);
+    --ox: 0;
+  }
+  .ls-actor {
+    display: block;
+    left: calc(var(--x) * var(--u));
+    bottom: calc((760 - var(--y)) * var(--u));
+  }
+  .ls-actor > * {
+    left: calc(var(--vx) * var(--s) * var(--u));
+    top: calc(var(--vy) * var(--s) * var(--u));
+    width: calc(var(--vw) * var(--s) * var(--u));
+    height: calc(var(--vh) * var(--s) * var(--u));
+  }
+}
+/* Things in the sky hang from the top of the hero instead of standing on the hills. */
+.ls-actor.ls-sky {
+  bottom: auto;
+  top: calc(var(--my) * var(--u));
+}
+@media (min-width: 48rem) {
+  .ls-actor.ls-sky {
+    top: calc(var(--y) * var(--u));
+  }
+}
+.ls-glow {
+  opacity: var(--ls-glow);
+  transition: opacity 1s;
+}
+
+/* Where travelling things hang for people who prefer no motion; the animation overrides it. */
+.ls-rise,
+.ls-fall {
+  transform: translateY(var(--ls-rest, 0));
+}
+
+/* ------------------------------------------------------------------ motion */
+@media (prefers-reduced-motion: no-preference) {
+  :where(.ls-stage [class^='ls-']) {
+    animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+    animation-iteration-count: infinite;
+  }
+  /* Wind: two gusts of different strength, so it never ticks like a metronome. */
+  .ls-sway {
+    animation-name: ls-sway;
+    animation-duration: 8s;
+  }
+  .ls-swing {
+    animation-name: ls-swing;
+    animation-duration: 5.5s;
+  }
+  .ls-float {
+    animation-name: ls-float;
+    animation-duration: 7s;
+  }
+  .ls-bob {
+    animation-name: ls-bob;
+    animation-duration: 5s;
+  }
+  .ls-nod {
+    animation-name: ls-sway;
+    animation-duration: 3.4s;
+  }
+  /* People. */
+  .ls-breathe {
+    animation-name: ls-breathe;
+    animation-duration: 3.6s;
+  }
+  .ls-tip {
+    animation-name: ls-tip;
+    animation-duration: 7s;
+  }
+  .ls-blink {
+    animation-name: ls-blink;
+    animation-duration: 5s;
+    animation-timing-function: linear;
+  }
+  .ls-hop {
+    animation-name: ls-hop;
+    animation-duration: 3.8s;
+  }
+  .ls-hold {
+    animation-name: ls-hold;
+    animation-duration: 4.4s;
+  }
+  .ls-wave {
+    animation-name: ls-wave;
+    animation-duration: 5.2s;
+  }
+  .ls-write {
+    animation-name: ls-write;
+    animation-duration: 4.2s;
+  }
+  .ls-toss {
+    animation-name: ls-toss;
+    animation-duration: 6s;
+  }
+  .ls-catch {
+    animation-name: ls-catch;
+    animation-duration: 6s;
+  }
+  /* The tossed letter: across at a steady pace, up and over with gravity. */
+  .ls-across {
+    animation-name: ls-across;
+    animation-duration: 6s;
+  }
+  .ls-over {
+    animation-name: ls-over;
+    animation-duration: 6s;
+  }
+  .ls-tumble {
+    animation-name: ls-tumble;
+    animation-duration: 6s;
+  }
+  /* Things. */
+  .ls-wiggle {
+    animation-name: ls-wiggle;
+    animation-duration: 6.5s;
+  }
+  .ls-ripple {
+    animation-name: ls-ripple;
+    animation-duration: 2.6s;
+  }
+  .ls-flap {
+    animation-name: ls-flap;
+    animation-duration: 0.9s;
+  }
+  /* A wandering path: one loop across, another of a different length up and down (nested),
+     so it never stops at a corner and never quite repeats. */
+  .ls-wander-x {
+    animation: ls-wander-x 9.5s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  }
+  .ls-wander-y {
+    animation: ls-wander-y 5.6s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  }
+  .ls-twinkle {
+    animation-name: ls-twinkle;
+    animation-duration: 3.6s;
+  }
+  .ls-shine {
+    animation-name: ls-shine;
+    animation-duration: 3.6s;
+  }
+  .ls-burst {
+    animation-name: ls-burst;
+    animation-duration: 6s;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+  }
+  .ls-rise {
+    animation: ls-rise 11s linear infinite;
+  }
+  .ls-drift {
+    animation: ls-drift 2.75s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  }
+  .ls-peck {
+    animation-name: ls-peck;
+    animation-duration: 7s;
+  }
+  .ls-kite {
+    animation-name: ls-kite;
+    animation-duration: 9s;
+  }
+  .ls-cloud {
+    animation-name: ls-cloud;
+    animation-duration: 38s;
+    animation-direction: alternate;
+  }
+  .ls-fall {
+    animation-name: ls-fall;
+    animation-duration: 14s;
+    animation-timing-function: linear;
+    will-change: transform;
+  }
+  .ls-fall > * {
+    animation: ls-flutter 4s ease-in-out infinite;
+  }
+  .ls-written {
+    animation-name: ls-written;
+    animation-iteration-count: 1;
+    animation-fill-mode: backwards;
+    animation-timing-function: linear;
+  }
+}
+/* Nobody is watching: hold the pose. */
+.ls-paused * {
+  animation-play-state: paused !important;
+}
+
+@keyframes ls-sway {
+  0%,
+  100% {
+    transform: rotate(-1.4deg);
+  }
+  28% {
+    transform: rotate(1.5deg);
+  }
+  52% {
+    transform: rotate(-0.4deg);
+  }
+  76% {
+    transform: rotate(2.6deg);
+  }
+}
+@keyframes ls-swing {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes ls-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  35% {
+    transform: translateY(-6px) rotate(0.8deg);
+  }
+  70% {
+    transform: translateY(-2px) rotate(-0.8deg);
+  }
+}
+@keyframes ls-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes ls-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(0.988, 1.02);
+  }
+}
+@keyframes ls-tip {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  30% {
+    transform: rotate(3deg);
+  }
+  62% {
+    transform: rotate(0.5deg);
+  }
+  80% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes ls-blink {
+  0%,
+  46%,
+  50%,
+  95%,
+  100% {
+    transform: scaleY(1);
+  }
+  48%,
+  97.5% {
+    transform: scaleY(0.08);
+  }
+}
+/* Crouch, stretch, hang, land, settle. */
+@keyframes ls-hop {
+  0%,
+  52%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  8% {
+    transform: translateY(0) scale(1.06, 0.92);
+  }
+  18% {
+    transform: translateY(-9px) scale(0.96, 1.05);
+  }
+  24% {
+    transform: translateY(-10px) scale(0.98, 1.02);
+  }
+  34% {
+    transform: translateY(0) scale(1.06, 0.93);
+  }
+  42% {
+    transform: translateY(0) scale(0.985, 1.02);
+  }
+}
+@keyframes ls-hold {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes ls-wave {
+  0%,
+  58%,
+  100% {
+    transform: rotate(0deg);
+  }
+  8% {
+    transform: rotate(-16deg);
+  }
+  18% {
+    transform: rotate(13deg);
+  }
+  28% {
+    transform: rotate(-13deg);
+  }
+  38% {
+    transform: rotate(10deg);
+  }
+  48% {
+    transform: rotate(-5deg);
+  }
+}
+/* A line of handwriting, a lift, back to the margin, a pause to think. */
+@keyframes ls-write {
+  0%,
+  100% {
+    transform: translate(-2px, 0);
+  }
+  8% {
+    transform: translate(-0.6px, -1.3px);
+  }
+  16% {
+    transform: translate(0.8px, 0.9px);
+  }
+  24% {
+    transform: translate(2px, -1.1px);
+  }
+  32% {
+    transform: translate(3.4px, 1px);
+  }
+  40% {
+    transform: translate(4.6px, -0.8px);
+  }
+  48% {
+    transform: translate(5.6px, 0.5px);
+  }
+  60% {
+    transform: translate(3px, -3px);
+  }
+  74%,
+  90% {
+    transform: translate(-2px, 0.6px);
+  }
+}
+@keyframes ls-toss {
+  0%,
+  92%,
+  100% {
+    transform: rotate(8deg);
+  }
+  3% {
+    transform: rotate(-26deg);
+  }
+  14%,
+  34% {
+    transform: rotate(0deg);
+  }
+  42% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+  84% {
+    transform: rotate(16deg);
+  }
+}
+@keyframes ls-catch {
+  0%,
+  92%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  3% {
+    transform: rotate(26deg);
+  }
+  14%,
+  34% {
+    transform: rotate(0deg);
+  }
+  42% {
+    transform: rotate(8deg);
+  }
+  50% {
+    transform: rotate(-10deg);
+  }
+  84% {
+    transform: rotate(-16deg);
+  }
+}
+@keyframes ls-across {
+  0%,
+  100% {
+    transform: translateX(0);
+    animation-timing-function: linear;
+  }
+  42%,
+  50% {
+    transform: translateX(var(--toss));
+    animation-timing-function: linear;
+  }
+  92% {
+    transform: translateX(0);
+  }
+}
+@keyframes ls-over {
+  0%,
+  42%,
+  50%,
+  92%,
+  100% {
+    transform: translateY(0);
+  }
+  0%,
+  50% {
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  21%,
+  71% {
+    transform: translateY(-38px);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+}
+@keyframes ls-tumble {
+  0%,
+  100% {
+    transform: rotate(-14deg);
+  }
+  42%,
+  50% {
+    transform: rotate(14deg);
+  }
+  92% {
+    transform: rotate(-14deg);
+  }
+}
+@keyframes ls-wiggle {
+  0%,
+  64%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  68% {
+    transform: rotate(-5deg) scale(1.03);
+  }
+  73% {
+    transform: rotate(5deg) scale(1.05);
+  }
+  78% {
+    transform: rotate(-4deg) scale(1.03);
+  }
+  84% {
+    transform: rotate(2deg) scale(1.01);
+  }
+}
+@keyframes ls-ripple {
+  0%,
+  100% {
+    transform: skewY(-5deg) scaleX(1);
+  }
+  50% {
+    transform: skewY(6deg) scaleX(0.9);
+  }
+}
+@keyframes ls-flap {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.35);
+  }
+}
+@keyframes ls-wander-x {
+  from {
+    transform: translateX(-14px);
+  }
+  to {
+    transform: translateX(34px);
+  }
+}
+@keyframes ls-wander-y {
+  from {
+    transform: translateY(14px) rotate(-7deg);
+  }
+  to {
+    transform: translateY(-13px) rotate(9deg);
+  }
+}
+@keyframes ls-shine {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+@keyframes ls-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+@keyframes ls-burst {
+  0% {
+    transform: scale(0.08);
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  38% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  62%,
+  100% {
+    transform: scale(1.06) translateY(5px);
+    opacity: 0;
+  }
+}
+@keyframes ls-rise {
+  0% {
+    transform: translateY(0) scale(0.5);
+    opacity: 0;
+  }
+  10% {
+    transform: translateY(-16px) scale(1);
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-160px) scale(1);
+    opacity: 0;
+  }
+}
+@keyframes ls-drift {
+  from {
+    transform: translateX(-7px) rotate(-8deg);
+  }
+  to {
+    transform: translateX(7px) rotate(8deg);
+  }
+}
+@keyframes ls-peck {
+  0%,
+  40%,
+  62%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  44% {
+    transform: translate(1px, 0) rotate(18deg);
+  }
+  48% {
+    transform: rotate(4deg);
+  }
+  52% {
+    transform: translate(1px, 0) rotate(18deg);
+  }
+  74% {
+    transform: translate(-2px, -8px) rotate(-4deg);
+  }
+  80% {
+    transform: translate(-4px, 0) rotate(0deg);
+  }
+}
+@keyframes ls-kite {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  24% {
+    transform: rotate(2.4deg);
+  }
+  48% {
+    transform: rotate(-0.8deg);
+  }
+  74% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes ls-cloud {
+  from {
+    transform: translateX(-14px);
+  }
+  to {
+    transform: translateX(26px);
+  }
+}
+@keyframes ls-fall {
+  from {
+    transform: translateY(-4cqh);
+  }
+  to {
+    transform: translateY(104cqh);
+  }
+}
+@keyframes ls-flutter {
+  0%,
+  100% {
+    transform: translateX(-9px) rotate(-25deg);
+  }
+  50% {
+    transform: translateX(9px) rotate(30deg);
+  }
+}
+@keyframes ls-written {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-20% -2% -20% 0);
+  }
+}
